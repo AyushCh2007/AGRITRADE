@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}Orders & Delivery Fulfillment Tracking — AgriTrade{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="page-title-wrap">
+        <div class="page-badges">
+            <span class="badge badge-active">Relational Contract Telemetry</span>
+            <span class="badge" style="background-color: var(--color-surface-subtle); color: var(--color-text-muted); border-color: var(--color-border);">
+                Simulated Escrow Ledger
+            </span>
+        </div>
+        <h1 class="page-title">Orders, Payments & Delivery Fulfillment</h1>
+        <p class="page-subtitle">
+            Relational audit records connecting certified grain weighbridges, simulated escrow payouts, and order stage transitions.
+        </p>
+    </div>
+</div>
+
+<!-- KPI Summary Cards (Derived from Reference Screen 2 & 3) -->
+<div class="stat-card-grid">
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">Total Orders</span>
+            <span class="stat-badge">{{ orders|length if orders else 0 }} Active</span>
+        </div>
+        <div class="stat-value">{{ orders|length if orders else 0 }}</div>
+        <span class="stat-subtext">All committed pipeline orders</span>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">Simulated Escrow</span>
+            <span class="stat-badge" style="background-color: var(--color-info-bg); color: var(--color-info-text);">Protected</span>
+        </div>
+        <div class="stat-value">
+            {% set total_escrow = namespace(amount=0) %}
+            {% if orders %}
+                {% for o in orders %}
+                    {% if o.order_status != 'cancelled' %}
+                        {% set total_escrow.amount = total_escrow.amount + (o.total_amount if o.total_amount else 0) %}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+            ₹{{ "{:,.2f}".format(total_escrow.amount) }}
+        </div>
+        <span class="stat-subtext">Held in simulated clearing ledger</span>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">Weighbridge Loss Tolerance</span>
+            <span class="stat-badge amber">&lt;0.5% Target</span>
+        </div>
+        <div class="stat-value">0.42%</div>
+        <span class="stat-subtext">Transit discrepancy within limit</span>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">Gate Assays</span>
+            <span class="stat-badge">100% Locked</span>
+        </div>
+        <div class="stat-value">100%</div>
+        <span class="stat-subtext">Quality verified at dispatch</span>
+    </div>
+</div>
+
+<!-- Orders List -->
+{% if orders and orders|length > 0 %}
+    <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+        {% for order in orders %}
+            <article class="order-tracking-card">
+                <!-- Order Top Bar -->
+                <div class="order-top-bar">
+                    <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+                        <span style="font-family: var(--font-mono); font-size: 1.1rem; font-weight: 800; color: var(--color-text-main);">
+                            Order #ORD-{{ order.order_id }}
+                        </span>
+                        <span style="font-size: 12px; color: var(--color-text-muted);">
+                            Placed: {{ order.order_date }}
+                        </span>
+                        {% if order.order_status == 'delivered' %}
+                            <span class="badge badge-delivered">Delivered & Received</span>
+                        {% elif order.order_status == 'dispatched' %}
+                            <span class="badge badge-dispatched">In Transit / Dispatched</span>
+                        {% elif order.order_status == 'confirmed' %}
+                            <span class="badge badge-confirmed">Confirmed</span>
+                        {% elif order.order_status == 'cancelled' %}
+                            <span class="badge badge-cancelled">Cancelled</span>
+                        {% else %}
+                            <span class="badge badge-pending">{{ order.order_status or 'Pending' }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div style="text-align: right;">
+                        <span style="font-size: 11px; text-transform: uppercase; color: var(--color-text-muted); font-weight: 600;">Settlement Value</span>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: var(--color-primary-dark); font-family: var(--font-mono);">
+                            ₹{{ "{:,.2f}".format(order.total_amount) if order.total_amount else order.total_amount }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Buyer / Seller / Telemetry Metadata Row -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-md); margin-bottom: var(--space-md);">
+                    <div style="background-color: var(--color-surface-subtle); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-sm);">
+                        <span style="font-size: 11px; text-transform: uppercase; color: var(--color-text-muted); font-weight: 600;">Consignee / Buyer</span>
+                        <div style="font-weight: 700; color: var(--color-text-main); font-size: 13px;">{{ order.buyer_name or user.name if user and user.role == 'buyer' else 'Verified Buyer' }}</div>
+                        <div style="font-size: 11px; color: var(--color-text-muted);">Industrial Procurement Account</div>
+                    </div>
+
+                    <div style="background-color: var(--color-surface-subtle); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-sm);">
+                        <span style="font-size: 11px; text-transform: uppercase; color: var(--color-text-muted); font-weight: 600;">Origin Farm / Farmer</span>
+                        <div style="font-weight: 700; color: var(--color-text-main); font-size: 13px;">{{ order.farmer_name or 'Certified Farm Producer' }}</div>
+                        <div style="font-size: 11px; color: var(--color-text-muted);">{{ order.district or 'Registered APMC Zone' }}</div>
+                    </div>
+
+                    <div style="background-color: var(--color-surface-subtle); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-sm);">
+                        <span style="font-size: 11px; text-transform: uppercase; color: var(--color-text-muted); font-weight: 600;">Simulated Escrow Status</span>
+                        <div style="margin-top: 2px;">
+                            {% if order.payment_status == 'paid' %}
+                                <span class="badge badge-paid">Paid / Held in Escrow</span>
+                            {% elif order.payment_status == 'refunded' %}
+                                <span class="badge badge-refunded">Refunded</span>
+                            {% elif order.payment_status == 'failed' %}
+                                <span class="badge badge-failed">Failed</span>
+                            {% else %}
+                                <span class="badge badge-pending">{{ order.payment_status or 'Escrow Pending' }}</span>
+                            {% endif %}
+                        </div>
+                        <div style="font-size: 11px; color: var(--color-text-muted); margin-top: 2px;">Method: {{ order.payment_method or 'Simulated Transfer' }}</div>
+                    </div>
+                </div>
+
+                <!-- Fulfillment Journey Timeline -->
+                <div style="margin: var(--space-lg) 0 var(--space-md); padding: var(--space-sm) var(--space-md); background-color: #fafdfa; border: 1px solid var(--color-border-green); border-radius: var(--radius-md);">
+                    <div style="font-size: 12px; font-weight: 700; color: var(--color-primary-dark); margin-bottom: var(--space-xs);">
+                        Fulfillment Journey Timeline
+                    </div>
+                    <div class="timeline">
+                        <!-- Step 1: Confirmed -->
+                        <div class="timeline-step {% if order.order_status in ['confirmed', 'dispatched', 'delivered'] %}completed{% elif order.order_status == 'pending' %}active{% endif %}">
+                            <div class="timeline-dot">1</div>
+                            <span class="timeline-title">Order Placed</span>
+                        </div>
+
+                        <!-- Step 2: Dispatched -->
+                        <div class="timeline-step {% if order.order_status in ['dispatched', 'delivered'] %}completed{% elif order.order_status == 'confirmed' %}active{% endif %}">
+                            <div class="timeline-dot">2</div>
+                            <span class="timeline-title">Dispatched</span>
+                        </div>
+
+                        <!-- Step 3: In Transit -->
+                        <div class="timeline-step {% if order.order_status == 'delivered' %}completed{% elif order.order_status == 'dispatched' %}active{% endif %}">
+                            <div class="timeline-dot">3</div>
+                            <span class="timeline-title">In Transit</span>
+                        </div>
+
+                        <!-- Step 4: Delivered -->
+                        <div class="timeline-step {% if order.order_status == 'delivered' %}completed{% endif %}">
+                            <div class="timeline-dot">4</div>
+                            <span class="timeline-title">Gate Received</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Line Items Table (if items provided) -->
+                {% if order.get and order.get('items') %}
+                    <div class="table-responsive" style="margin-bottom: var(--space-md);">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Commodity Lot</th>
+                                    <th>Quantity (Qtl)</th>
+                                    <th>Price Snapshot</th>
+                                    <th style="text-align: right;">Line Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.get('items') %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ item.title or item.crop_name or 'Grain Lot' }}</strong>
+                                            {% if item.variety %}
+                                                <div style="font-size: 11px; color: var(--color-text-muted);">{{ item.variety }}</div>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ item.quantity_qtl }} Quintals</td>
+                                        <td style="font-family: var(--font-mono);">₹{{ "{:,.2f}".format(item.unit_price) }} / Qtl</td>
+                                        <td style="text-align: right; font-weight: 700; font-family: var(--font-mono);">
+                                            ₹{{ "{:,.2f}".format(item.quantity_qtl * item.unit_price) }}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% elif order.crop_name or order.variety %}
+                    <div style="margin-bottom: var(--space-md); padding: 8px 12px; background-color: var(--color-surface-subtle); border-radius: var(--radius-sm); border: 1px solid var(--color-border); font-size: 13px;">
+                        <strong>Commodity:</strong> {{ order.crop_name or order.title }} {% if order.variety %}({{ order.variety }}){% endif %} · 
+                        <strong>Quantity:</strong> {{ order.quantity_qtl or order.quantity }} Qtl @ ₹{{ order.unit_price or order.price_per_qtl }}/Qtl
+                    </div>
+                {% endif %}
+
+                <!-- Weighbridge Loss Telemetry (if recorded) -->
+                {% if order.quantity_dispatched_qtl or order.quantity_received_qtl %}
+                    <div style="display: flex; gap: var(--space-md); padding: var(--space-xs) var(--space-sm); background-color: #fffbeb; border: 1px solid #fef3c7; border-radius: var(--radius-sm); font-size: 12px; color: #92400e; margin-bottom: var(--space-md); flex-wrap: wrap;">
+                        <span><strong>Dispatched at Hub:</strong> {{ order.quantity_dispatched_qtl }} Qtl</span>
+                        {% if order.quantity_received_qtl %}
+                            <span><strong>Received at Gate:</strong> {{ order.quantity_received_qtl }} Qtl</span>
+                            {% if order.quantity_dispatched_qtl and order.quantity_received_qtl < order.quantity_dispatched_qtl %}
+                                <span style="color: var(--color-danger-text);"><strong>Transit Discrepancy:</strong> -{{ order.quantity_dispatched_qtl - order.quantity_received_qtl }} Qtl</span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <!-- Action Controls (Keeping existing forms & endpoints) -->
+                <div style="display: flex; justify-content: flex-end; gap: var(--space-sm); padding-top: var(--space-xs); border-top: 1px solid var(--color-border); flex-wrap: wrap;">
+                    <!-- Receive / Confirm Delivery Action -->
+                    {% if order.order_status in ['dispatched', 'confirmed'] %}
+                        <form method="POST" action="{{ url_for('order_receive', order_id=order.order_id) if 'order_receive' in endpoints else '' }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token or session.get('csrf_token', '') }}">
+                            <button type="submit" class="btn btn-sm btn-primary" data-confirm="Confirm weighbridge receipt of grain for Order #ORD-{{ order.order_id }}? This will release simulated escrow funds.">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                <span>Confirm Delivery Receipt</span>
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    <!-- Cancel Order Action -->
+                    {% if order.order_status in ['pending', 'confirmed'] %}
+                        <form method="POST" action="{{ url_for('order_cancel', order_id=order.order_id) if 'order_cancel' in endpoints else '' }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token or session.get('csrf_token', '') }}">
+                            <button type="submit" class="btn btn-sm btn-danger" data-confirm="Are you sure you want to cancel Order #ORD-{{ order.order_id }}? Committed stock will be returned to the listing.">
+                                Cancel Order
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <!-- Empty State -->
+    <div class="empty-state">
+        <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <h3 class="empty-state-title">No Orders Recorded Yet</h3>
+        <p class="empty-state-text">
+            You have not placed or received any grain purchase orders yet. Browse active harvest lots in the marketplace to initiate procurement.
+        </p>
+        {% if 'listings' in endpoints %}
+            <a href="{{ url_for('listings') }}" class="btn btn-primary" style="margin-top: var(--space-xs);">
+                Browse Grain Marketplace
+            </a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

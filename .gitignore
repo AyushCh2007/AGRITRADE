@@ -1,0 +1,13 @@
+# Virtual environment
+venv/
+
+# Environment secrets
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Uploaded files (keep the folder via .gitkeep)
+static/uploads/*
+!static/uploads/.gitkeep

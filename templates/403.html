@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}403 Forbidden — AgriTrade Mandi Platform{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: var(--space-2xl) auto; text-align: center;">
+    <div class="card" style="padding: var(--space-2xl) var(--space-lg); box-shadow: var(--shadow-sm);">
+        <div style="display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background-color: var(--color-warning-bg); color: var(--color-warning-text); margin: 0 auto var(--space-md);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+        </div>
+        <span class="badge badge-warning" style="align-self: center; margin-bottom: var(--space-xs);">HTTP 403 Forbidden</span>
+        <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--color-text-main); margin-bottom: var(--space-xs);">Access Restricted</h1>
+        <p style="font-size: 14px; color: var(--color-text-muted); line-height: 1.5; margin-bottom: var(--space-lg);">
+            You do not have the required role permissions or ownership credentials to access this protected marketplace resource.
+        </p>
+        <div style="display: flex; gap: var(--space-sm); justify-content: center;">
+            <a href="{{ url_for('home') }}" class="btn btn-primary">Return to Homepage</a>
+            <a href="javascript:history.back()" class="btn btn-secondary">Go Back</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

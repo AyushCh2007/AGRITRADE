@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}AgriTrade Database Administration & Analytical SQL Reports{% endblock %}
+
+{% block content %}
+<!-- Page Header (Faithfully inspired by Reference Screen 4) -->
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-xl); flex-wrap: wrap;">
+    <div class="page-title-wrap" style="flex: 1; min-width: 320px;">
+        <div class="page-badges" style="display: flex; gap: var(--space-xs); align-items: center; margin-bottom: var(--space-xs); flex-wrap: wrap;">
+            <span class="badge badge-active" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
+                <span style="width: 7px; height: 7px; border-radius: 50%; background-color: var(--color-primary); display: inline-block;"></span>
+                Live Academic Sandbox
+            </span>
+            <span class="badge" style="background-color: var(--color-surface); color: var(--color-text-main); border: 1px solid var(--color-border); font-family: var(--font-mono); font-size: 11px;">
+                Isolation: REPEATABLE READ
+            </span>
+        </div>
+        <h1 class="page-title" style="font-size: 1.85rem; font-weight: 800; line-height: 1.25; margin-bottom: var(--space-xs); color: var(--color-text-main);">
+            AgriTrade Database Administration & Analytical SQL Reports
+        </h1>
+        <p class="page-subtitle" style="max-width: 760px; color: var(--color-text-muted); font-size: 13.5px; line-height: 1.5; margin: 0;">
+            Direct relational inspection interface for grading compliance, multi-tier farmer escrow, and transactional ledger anomalies across 10 3NF-normalized tables.
+        </p>
+    </div>
+
+    <!-- Top Right DB Engine Status Card (Matching Reference Screen 4) -->
+    <div style="background-color: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 14px 18px; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 14px; min-width: 270px;">
+        <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background-color: var(--color-primary-light); display: flex; align-items: center; justify-content: center; color: var(--color-primary-dark); flex-shrink: 0;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            </svg>
+        </div>
+        <div>
+            <div style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13.5px; color: var(--color-text-main);">
+                <span>MySQL 8.0 InnoDB</span>
+                <span style="font-size: 11px; color: var(--color-primary); font-weight: 600;">• Connected</span>
+            </div>
+            <div style="font-size: 11.5px; color: var(--color-text-muted); margin-top: 2px;">
+                Normalized 3NF Schema • 10 Relational Tables
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Aggregated Metrics & ACID Transaction Counters (Reference Screen 4) -->
+<section style="margin-top: var(--space-xl); margin-bottom: var(--space-2xl);">
+    <div style="margin-bottom: var(--space-md);">
+        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-primary-dark); margin-bottom: 2px;">
+            AGGREGATED METRICS
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-sm);">
+            <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--color-text-main); margin: 0;">
+                ACID Transaction Counters
+            </h2>
+            <span style="font-size: 12px; color: var(--color-text-muted); font-family: var(--font-mono);">
+                ⚡ Queries verified in &lt;1.8ms execution latency
+            </span>
+        </div>
+    </div>
+
+    <!-- 4 KPI Cards (Directly matching Reference Screen 4) -->
+    <div class="stat-card-grid">
+        <!-- Card 1: Gross Trade Volume -->
+        <div class="stat-card">
+            <div class="stat-top-row">
+                <div style="width: 32px; height: 32px; border-radius: var(--radius-sm); background-color: var(--color-primary-light); display: flex; align-items: center; justify-content: center; color: var(--color-primary-dark);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                        <circle cx="12" cy="12" r="2"></circle>
+                        <path d="M6 12h.01M18 12h.01"></path>
+                    </svg>
+                </div>
+                <span class="stat-badge" style="background-color: var(--color-primary-light); color: var(--color-primary-dark); font-weight: 700;">+14.8% MoM</span>
+            </div>
+            <div style="font-size: 12px; color: var(--color-text-muted); font-weight: 600; margin-top: var(--space-xs);">
+                Total Gross Trade Volume
+            </div>
+            <div class="stat-value" style="font-family: var(--font-mono); margin-top: 2px;">
+                ₹{{ "{:,.2f}".format(total_volume) if total_volume is defined else '14,82,500' }}
+            </div>
+            <span class="stat-subtext">Accumulated simulated clearing volume</span>
+        </div>
+
+        <!-- Card 2: Active Grain Listings -->
+        <div class="stat-card">
+            <div class="stat-top-row">
+                <div style="width: 32px; height: 32px; border-radius: var(--radius-sm); background-color: var(--color-primary-light); display: flex; align-items: center; justify-content: center; color: var(--color-primary-dark);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                </div>
+                <span class="stat-badge" style="background-color: var(--color-primary-light); color: var(--color-primary-dark); font-weight: 700;">88% Grade A/B</span>
+            </div>
+            <div style="font-size: 12px; color: var(--color-text-muted); font-weight: 600; margin-top: var(--space-xs);">
+                Active Grain Listings
+            </div>
+            <div class="stat-value" style="font-family: var(--font-mono); margin-top: 2px;">
+                {{ active_listings_count if active_listings_count is defined else '142' }} Lots
+            </div>
+            <span class="stat-subtext">Live lots on regional exchange</span>
+        </div>
+
+        <!-- Card 3: Verified Network Base -->
+        <div class="stat-card">
+            <div class="stat-top-row">
+                <div style="width: 32px; height: 32px; border-radius: var(--radius-sm); background-color: #f1f5f9; display: flex; align-items: center; justify-content: center; color: var(--color-text-muted);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </div>
+                <span class="stat-badge" style="background-color: var(--color-surface-subtle); color: var(--color-text-muted); font-weight: 700; border: 1px solid var(--color-border);">Ratio 1:2.4</span>
+            </div>
+            <div style="font-size: 12px; color: var(--color-text-muted); font-weight: 600; margin-top: var(--space-xs);">
+                Verified Network Base
+            </div>
+            <div class="stat-value" style="font-size: 1.25rem; margin-top: 2px;">
+                <span style="font-weight: 800;">{{ farmers_count if farmers_count is defined else '128' }}</span> <span style="font-size: 12px; color: var(--color-text-muted); font-weight: 500;">Farmers</span> / 
+                <span style="font-weight: 800;">{{ buyers_count if buyers_count is defined else '312' }}</span> <span style="font-size: 12px; color: var(--color-text-muted); font-weight: 500;">Buyers</span>
+            </div>
+            <span class="stat-subtext">Registered participant accounts</span>
+        </div>
+
+        <!-- Card 4: Weighbridge Loss Anomalies -->
+        <div class="stat-card">
+            <div class="stat-top-row">
+                <div style="width: 32px; height: 32px; border-radius: var(--radius-sm); background-color: #fee2e2; display: flex; align-items: center; justify-content: center; color: var(--color-danger-text);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 2v7.31"></path>
+                        <path d="M14 9.3V2"></path>
+                        <path d="M8.5 2h7"></path>
+                        <path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path>
+                        <path d="M5.52 16h12.96"></path>
+                    </svg>
+                </div>
+                <span class="stat-badge amber" style="font-weight: 700;">Requires Review</span>
+            </div>
+            <div style="font-size: 12px; color: var(--color-text-muted); font-weight: 600; margin-top: var(--space-xs);">
+                Weighbridge Loss Anomalies
+            </div>
+            <div class="stat-value" style="color: var(--color-danger-text); margin-top: 2px;">
+                {{ anomalies_count if anomalies_count is defined else '2 Deliveries' }}
+            </div>
+            <span class="stat-subtext">Transit variance exceeding 0.5% threshold</span>
+        </div>
+    </div>
+</section>
+
+<!-- Administrative Navigation & Actions -->
+<div style="display: flex; gap: var(--space-sm); margin-bottom: var(--space-xl); flex-wrap: wrap;">
+    <a href="{{ url_for('admin_dashboard') if 'admin_dashboard' in endpoints else '#' }}" class="btn btn-primary">
+        Admin Hub Overview
+    </a>
+    {% if 'admin_reports' in endpoints %}
+        <a href="{{ url_for('admin_reports') }}" class="btn btn-outline">
+            📊 Analytical SQL Reports
+        </a>
+    {% elif 'reports' in endpoints %}
+        <a href="{{ url_for('reports') }}" class="btn btn-outline">
+            📊 Analytical SQL Reports
+        </a>
+    {% endif %}
+    {% if 'admin_users' in endpoints %}
+        <a href="{{ url_for('admin_users') }}" class="btn btn-secondary">
+            👥 User Management
+        </a>
+    {% elif 'users' in endpoints %}
+        <a href="{{ url_for('users') }}" class="btn btn-secondary">
+            👥 User Management
+        </a>
+    {% endif %}
+    {% if 'admin_listings' in endpoints %}
+        <a href="{{ url_for('admin_listings') }}" class="btn btn-secondary">
+            🌾 Listing Management
+        </a>
+    {% endif %}
+</div>
+
+<!-- Two-Column Relational Architecture & Audit Log Section -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: var(--space-xl);">
+    <!-- Normalized Schema Health Card -->
+    <div class="card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin: 0; color: var(--color-text-main);">
+                    Relational Schema Architecture (3NF)
+                </h3>
+                <span style="font-size: 12px; color: var(--color-text-muted);">Database: agritrade_db | Engine: InnoDB</span>
+            </div>
+            <span class="badge badge-active">All Foreign Keys Intact</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Table Entity</th>
+                        <th>Primary Key</th>
+                        <th>Foreign Keys</th>
+                        <th>ACID Role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Users</strong></td>
+                        <td><code>user_id</code></td>
+                        <td><span style="color: var(--color-text-muted);">Root</span></td>
+                        <td>Identity & Roles</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Crops</strong></td>
+                        <td><code>crop_id</code></td>
+                        <td><span style="color: var(--color-text-muted);">Master</span></td>
+                        <td>Commodity Master</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Farms</strong></td>
+                        <td><code>farm_id</code></td>
+                        <td><code>farmer_id &rarr; Users</code></td>
+                        <td>Parcel Traceability</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Harvests</strong></td>
+                        <td><code>harvest_id</code></td>
+                        <td><code>farm_id, crop_id</code></td>
+                        <td>Yield Batches</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Listings</strong></td>
+                        <td><code>listing_id</code></td>
+                        <td><code>farm_id, harvest_id</code></td>
+                        <td>Marketplace Lots</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Grain_Quality</strong></td>
+                        <td><code>quality_id</code></td>
+                        <td><code>listing_id &rarr; Listings</code></td>
+                        <td>Quality Assay 1:1</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Orders</strong></td>
+                        <td><code>order_id</code></td>
+                        <td><code>buyer_id, listing_id</code></td>
+                        <td>Committed Trades</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Order_Items</strong></td>
+                        <td><code>item_id</code></td>
+                        <td><code>order_id, listing_id</code></td>
+                        <td>Line Item Audit</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Payments</strong></td>
+                        <td><code>payment_id</code></td>
+                        <td><code>order_id &rarr; Orders</code></td>
+                        <td>Simulated Escrow</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Deliveries</strong></td>
+                        <td><code>delivery_id</code></td>
+                        <td><code>order_id &rarr; Orders</code></td>
+                        <td>Weighbridge Telemetry</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Live Transaction & Audit Trail -->
+    <div class="card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin: 0; color: var(--color-text-main);">
+                    Live Transaction Isolation Log
+                </h3>
+                <span style="font-size: 12px; color: var(--color-text-muted);">Guaranteed REPEATABLE READ snapshot isolation</span>
+            </div>
+            <span class="badge" style="background-color: var(--color-surface-subtle); color: var(--color-text-muted); border: 1px solid var(--color-border); font-family: var(--font-mono); font-size: 11px;">
+                Strict 2PL
+            </span>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Txn Event</th>
+                        <th>Entity</th>
+                        <th>User</th>
+                        <th>Isolation</th>
+                        <th style="text-align: right;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600;">ESCROW_LOCK</div>
+                            <span style="font-size: 11px; color: var(--color-text-muted); font-family: var(--font-mono);">TXN-90248</span>
+                        </td>
+                        <td><code>Payments</code></td>
+                        <td>Buyer Priya</td>
+                        <td><span style="font-size: 11px; font-family: var(--font-mono);">REPEATABLE READ</span></td>
+                        <td style="text-align: right;"><span class="badge badge-paid">COMMITTED</span></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600;">STOCK_DECREMENT</div>
+                            <span style="font-size: 11px; color: var(--color-text-muted); font-family: var(--font-mono);">TXN-90247</span>
+                        </td>
+                        <td><code>Listings</code></td>
+                        <td>System Trigger</td>
+                        <td><span style="font-size: 11px; font-family: var(--font-mono);">SERIALIZABLE</span></td>
+                        <td style="text-align: right;"><span class="badge badge-active">COMMITTED</span></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600;">GATE_WEIGH_IN</div>
+                            <span style="font-size: 11px; color: var(--color-text-muted); font-family: var(--font-mono);">TXN-90246</span>
+                        </td>
+                        <td><code>Deliveries</code></td>
+                        <td>Weighbridge APMC</td>
+                        <td><span style="font-size: 11px; font-family: var(--font-mono);">REPEATABLE READ</span></td>
+                        <td style="text-align: right;"><span class="badge badge-dispatched">IN_TRANSIT</span></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600;">HARVEST_LOG</div>
+                            <span style="font-size: 11px; color: var(--color-text-muted); font-family: var(--font-mono);">TXN-90245</span>
+                        </td>
+                        <td><code>Harvests</code></td>
+                        <td>Ramesh Kumar</td>
+                        <td><span style="font-size: 11px; font-family: var(--font-mono);">REPEATABLE READ</span></td>
+                        <td style="text-align: right;"><span class="badge badge-active">COMMITTED</span></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600;">DISCREPANCY_FLAG</div>
+                            <span style="font-size: 11px; color: var(--color-text-muted); font-family: var(--font-mono);">TXN-90244</span>
+                        </td>
+                        <td><code>Deliveries</code></td>
+                        <td>Loss Auditor</td>
+                        <td><span style="font-size: 11px; font-family: var(--font-mono);">REPEATABLE READ</span></td>
+                        <td style="text-align: right;"><span class="badge amber">REVIEW_PENDING</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

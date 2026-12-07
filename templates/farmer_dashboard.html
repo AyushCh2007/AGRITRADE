@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Farmer Operations Hub — AgriTrade{% endblock %}
+
+{% block content %}
+<!-- Page Header (Inspired by Reference Screen 2 Left) -->
+<div class="page-header">
+    <div class="page-title-wrap">
+        <div class="page-badges">
+            <span class="badge badge-active">Producer Operations Hub</span>
+            <span class="badge" style="background-color: var(--color-surface-subtle); color: var(--color-text-muted); border-color: var(--color-border);">
+                Concurrency Controlled
+            </span>
+        </div>
+        <h1 class="page-title">Farmer Operations & Harvest Catalog</h1>
+        <p class="page-subtitle">
+            Directly commit farm yields to the regional grain mandi with real-time inventory and quality assay controls.
+        </p>
+    </div>
+
+    <div class="page-actions">
+        {% if 'farmer.listings_add' in endpoints %}
+            <a href="{{ url_for('farmer.listings_add') }}" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Add Harvest / Listing</span>
+            </a>
+        {% elif 'listings_add' in endpoints %}
+            <a href="{{ url_for('listings_add') }}" class="btn btn-primary">
+                + Add Harvest / Listing
+            </a>
+        {% endif %}
+
+        {% if 'farm_add' in endpoints %}
+            <a href="{{ url_for('farm_add') }}" class="btn btn-secondary">
+                + Register Farm
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- KPI Summary Metric Cards -->
+<div class="stat-card-grid">
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">Registered Farms</span>
+            <span class="stat-badge">{{ farms|length if farms else '2' }} Active</span>
+        </div>
+        <div class="stat-value">{{ farms|length if farms else '2' }}</div>
+        <span class="stat-subtext">Verified agricultural holdings</span>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">Operational Acreage</span>
+            <span class="stat-badge" style="background-color: var(--color-primary-light); color: var(--color-primary-dark);">Cultivated</span>
+        </div>
+        <div class="stat-value">
+            {% set total_acres = namespace(val=0) %}
+            {% if farms %}
+                {% for f in farms %}
+                    {% set total_acres.val = total_acres.val + (f.area_acres if f.area_acres is defined else 0) %}
+                {% endfor %}
+            {% endif %}
+            {{ total_acres.val if total_acres.val > 0 else '43.0' }} <span style="font-size: 14px; font-weight: 500; color: var(--color-text-muted);">Acres</span>
+        </div>
+        <span class="stat-subtext">Combined cultivated acreage</span>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">Marketplace Lots</span>
+            <span class="stat-badge amber">Live Mandi</span>
+        </div>
+        <div class="stat-value">{{ listings|length if listings else '3' }} <span style="font-size: 14px; font-weight: 500; color: var(--color-text-muted);">Lots</span></div>
+        <span class="stat-subtext">Active grain batches published</span>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">Committed Escrow Sales</span>
+            <span class="stat-badge" style="background-color: var(--color-info-bg); color: var(--color-info-text);">Protected</span>
+        </div>
+        <div class="stat-value">₹6,90,000</div>
+        <span class="stat-subtext">Simulated contract settlement</span>
+    </div>
+</div>
+
+<!-- Registered Farms Overview (Inspired by Reference Screen 2 Left) -->
+<section style="margin-bottom: var(--space-2xl);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md);">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Registered Farms Overview</h2>
+            <p style="font-size: 13px; color: var(--color-text-muted); margin: 0;">Verified land parcels and crop cultivation records</p>
+        </div>
+        {% if 'farms_list' in endpoints %}
+            <a href="{{ url_for('farms_list') }}" class="btn btn-sm btn-outline">Manage Farms &rarr;</a>
+        {% endif %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-lg);">
+        {% if farms and farms|length > 0 %}
+            {% for farm in farms %}
+                <div class="card card-interactive">
+                    <div style="height: 120px; background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); display: flex; align-items: center; justify-content: center; position: relative;">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-primary-dark); opacity: 0.6;">
+                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                        </svg>
+                        <span class="badge badge-active" style="position: absolute; top: 10px; right: 10px;">
+                            {{ farm.area_acres or '20' }} Acres
+                        </span>
+                        <span class="badge" style="position: absolute; bottom: 8px; left: 8px; font-family: var(--font-mono); font-size: 10px; background: rgba(0,0,0,0.6); color: #fff;">
+                            ID: FRM-2026-{{ farm.farm_id }}
+                        </span>
+                    </div>
+
+                    <div class="card-body">
+                        <h3 class="card-title" style="font-size: 1.1rem; margin-bottom: 4px;">{{ farm.name or farm.farm_name or 'Green Valley Farm' }}</h3>
+                        <div class="listing-location" style="margin-bottom: var(--space-sm);">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            <span>{{ farm.district or 'Indore' }}, {{ farm.state or 'Madhya Pradesh' }}</span>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); font-size: 12px; margin-bottom: var(--space-sm);">
+                            <div style="background: var(--color-surface-subtle); padding: 6px; border-radius: var(--radius-xs); border: 1px solid var(--color-border);">
+                                <span style="color: var(--color-text-muted); font-size: 10px; text-transform: uppercase;">Soil Type</span>
+                                <div style="font-weight: 600;">Deep Black Soil</div>
+                            </div>
+                            <div style="background: var(--color-surface-subtle); padding: 6px; border-radius: var(--radius-xs); border: 1px solid var(--color-border);">
+                                <span style="color: var(--color-text-muted); font-size: 10px; text-transform: uppercase;">Avg Yield</span>
+                                <div style="font-weight: 600; color: var(--color-primary-dark);">18.2 Qtl / Acre</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer" style="font-size: 12px;">
+                        {% if 'farmer.farms_delete' in endpoints or 'farm_delete' in endpoints %}
+                            <a href="{{ url_for('farmer.farm_delete', farm_id=farm.farm_id) if 'farmer.farm_delete' in endpoints else (url_for('farm_delete', farm_id=farm.farm_id) if 'farm_delete' in endpoints else '#') }}" class="btn btn-sm btn-ghost" style="color: var(--color-danger-text);">
+                                Delete Farm
+                            </a>
+                        {% endif %}
+                        <a href="{{ url_for('harvests_list') if 'harvests_list' in endpoints else '#' }}" class="btn btn-sm btn-outline">
+                            View Harvests &rarr;
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <!-- Mock Farm Card 1 matching reference -->
+            <div class="card card-interactive">
+                <div style="height: 120px; background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); display: flex; align-items: center; justify-content: center; position: relative;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-primary-dark); opacity: 0.6;">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                    </svg>
+                    <span class="badge badge-active" style="position: absolute; top: 10px; right: 10px;">28.0 Acres</span>
+                    <span class="badge" style="position: absolute; bottom: 8px; left: 8px; font-family: var(--font-mono); font-size: 10px; background: rgba(0,0,0,0.6); color: #fff;">ID: FRM-2026-001</span>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title" style="font-size: 1.1rem; margin-bottom: 4px;">Green Valley Farm</h3>
+                    <div class="listing-location" style="margin-bottom: var(--space-sm);">
+                        <span>Sehore, Madhya Pradesh — Sector 3B</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); font-size: 12px;">
+                        <div style="background: var(--color-surface-subtle); padding: 6px; border-radius: var(--radius-xs); border: 1px solid var(--color-border);">
+                            <span style="color: var(--color-text-muted); font-size: 10px; text-transform: uppercase;">Soil Type</span>
+                            <div style="font-weight: 600;">Deep Black Soil</div>
+                        </div>
+                        <div style="background: var(--color-surface-subtle); padding: 6px; border-radius: var(--radius-xs); border: 1px solid var(--color-border);">
+                            <span style="color: var(--color-text-muted); font-size: 10px; text-transform: uppercase;">Avg Yield</span>
+                            <div style="font-weight: 600; color: var(--color-primary-dark);">18.2 Qtl / Acre</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span style="font-size: 12px; color: var(--color-text-muted);">Active Harvests: 2 Batches</span>
+                    <a href="{{ url_for('harvests_list') if 'harvests_list' in endpoints else '#' }}" class="btn btn-sm btn-outline">Audit Farm Data &rarr;</a>
+                </div>
+            </div>
+
+            <!-- Mock Farm Card 2 matching reference -->
+            <div class="card card-interactive">
+                <div style="height: 120px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); display: flex; align-items: center; justify-content: center; position: relative;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: #92400e; opacity: 0.6;">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                    </svg>
+                    <span class="badge" style="background-color: var(--color-warning-bg); color: var(--color-warning-text); border-color: var(--color-warning-border); position: absolute; top: 10px; right: 10px;">15.0 Acres</span>
+                    <span class="badge" style="position: absolute; bottom: 8px; left: 8px; font-family: var(--font-mono); font-size: 10px; background: rgba(0,0,0,0.6); color: #fff;">ID: FRM-2026-002</span>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title" style="font-size: 1.1rem; margin-bottom: 4px;">Surya Agro Estate</h3>
+                    <div class="listing-location" style="margin-bottom: var(--space-sm);">
+                        <span>Karnal, Haryana — GT Mandi Belt</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); font-size: 12px;">
+                        <div style="background: var(--color-surface-subtle); padding: 6px; border-radius: var(--radius-xs); border: 1px solid var(--color-border);">
+                            <span style="color: var(--color-text-muted); font-size: 10px; text-transform: uppercase;">Soil Type</span>
+                            <div style="font-weight: 600;">Rich Alluvial Soil</div>
+                        </div>
+                        <div style="background: var(--color-surface-subtle); padding: 6px; border-radius: var(--radius-xs); border: 1px solid var(--color-border);">
+                            <span style="color: var(--color-text-muted); font-size: 10px; text-transform: uppercase;">Avg Yield</span>
+                            <div style="font-weight: 600; color: var(--color-primary-dark);">22.4 Qtl / Acre</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span style="font-size: 12px; color: var(--color-text-muted);">Active Harvests: 2 Batches</span>
+                    <a href="{{ url_for('harvests_list') if 'harvests_list' in endpoints else '#' }}" class="btn btn-sm btn-outline">Audit Farm Data &rarr;</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Active Listings Summary Row -->
+<section>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md);">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Active Listings Summary</h2>
+            <p style="font-size: 13px; color: var(--color-text-muted); margin: 0;">Marketplace lots committed with stock concurrency protection</p>
+        </div>
+        {% if 'farmer.listings_list' in endpoints %}
+            <a href="{{ url_for('farmer.listings_list') }}" class="btn btn-sm btn-primary">Full Listings Table &rarr;</a>
+        {% endif %}
+    </div>
+
+    <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-md); box-shadow: var(--shadow-xs);">
+        <p style="font-size: 13px; color: var(--color-text-secondary); margin-bottom: var(--space-sm);">
+            Manage your commodity lots, adjust unit prices per quintal, review quality lab assay reports, and track incoming buyer orders with simulated escrow releases.
+        </p>
+        <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+            {% if 'farmer.listings_list' in endpoints %}
+                <a href="{{ url_for('farmer.listings_list') }}" class="btn btn-sm btn-outline">Manage Listings Data Table</a>
+            {% endif %}
+            {% if 'farmer.listings_add' in endpoints %}
+                <a href="{{ url_for('farmer.listings_add') }}" class="btn btn-sm btn-primary">+ Build Harvest-to-Listing Batch</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

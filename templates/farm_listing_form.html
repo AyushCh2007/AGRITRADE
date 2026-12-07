@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}{% if edit %}Edit Grain Listing{% else %}Harvest-to-Listing Pipeline Builder{% endif %} — AgriTrade{% endblock %}
+
+{% block content %}
+<!-- Back link -->
+<div style="margin-bottom: var(--space-md);">
+    <a href="{{ url_for('farmer.listings_list') if 'farmer.listings_list' in endpoints else (url_for('listings_list') if 'listings_list' in endpoints else '/') }}" class="btn btn-sm btn-ghost" style="padding-left: 0;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Back to Active Listings Table</span>
+    </a>
+</div>
+
+<div class="page-header">
+    <div class="page-title-wrap">
+        <div class="page-badges">
+            <span class="badge badge-active">Atomic DBMS Transaction Pipeline</span>
+            <span class="badge" style="background-color: var(--color-surface-subtle); color: var(--color-text-muted); border-color: var(--color-border);">
+                Step: 1. Farm &rarr; 2. Crop &rarr; 3. Harvest &rarr; 4. Lab Assay &rarr; 5. Listing
+            </span>
+        </div>
+        <h1 class="page-title">
+            {% if edit %}Edit Grain Listing Batch{% else %}Harvest-to-Listing Pipeline Builder{% endif %}
+        </h1>
+        <p class="page-subtitle">
+            Populate harvest batches and atomically instantiate marketable marketplace grain listings with quality certifications.
+        </p>
+    </div>
+</div>
+
+<!-- Main Pipeline Form Card (Matching Reference Screen 2 Left) -->
+<div style="max-width: 860px; margin: 0 auto;">
+    <form method="POST" enctype="multipart/form-data" class="card" style="box-shadow: var(--shadow-sm); border-top: 4px solid var(--color-primary);">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token or session.get('csrf_token', '') }}">
+
+        <div class="card-body" style="display: flex; flex-direction: column; gap: var(--space-xl);">
+
+            <!-- Step 1: Production Origin Farm -->
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: var(--space-sm);">
+                    <div class="badge-dot" style="background-color: var(--color-primary); width: 8px; height: 8px;"></div>
+                    <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--color-text-main); margin: 0;">
+                        1. Select Production Origin Farm
+                    </h3>
+                </div>
+                <p style="font-size: 12px; color: var(--color-text-muted); margin-bottom: var(--space-sm);">
+                    Designate the registered geo-parcel where the commodity batch was cultivated.
+                </p>
+
+                <div class="form-group">
+                    <label for="farm_id" class="form-label">
+                        Origin Farm Parcel <span class="form-required">*</span>
+                    </label>
+                    <select id="farm_id" name="farm_id" class="form-select" required>
+                        <option value="">Select Cultivated Farm</option>
+                        {% if farms %}
+                            {% for f in farms %}
+                                <option value="{{ f.farm_id }}" {% if farm_id == f.farm_id or (listing and listing.farm_id == f.farm_id) %}selected{% endif %}>
+                                    {{ f.name or f.farm_name }} (ID: FRM-{{ f.farm_id }}) — {{ f.district or 'Registered Zone' }}
+                                </option>
+                            {% endfor %}
+                        {% endif %}
+                    </select>
+                </div>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid var(--color-border);">
+
+            <!-- Step 2: Target Commodity & Listing Details -->
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: var(--space-sm);">
+                    <div class="badge-dot" style="background-color: var(--color-primary); width: 8px; height: 8px;"></div>
+                    <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--color-text-main); margin: 0;">
+                        2. Target Commodity Classification &amp; Title
+                    </h3>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="title" class="form-label">
+                            Public Listing Title <span class="form-required">*</span>
+                        </label>
+                        <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Sharbati Gold Wheat - Grade A" required value="{{ title or (listing.title if listing else '') }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="variety" class="form-label">
+                            Crop Variety <span class="form-required">*</span>
+                        </label>
+                        <input type="text" id="variety" name="variety" class="form-control" placeholder="e.g. HD-2967 / Basmati 1121" required value="{{ variety or (listing.variety if listing else '') }}">
+                    </div>
+                </div>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid var(--color-border);">
+
+            <!-- Step 3: Harvest Batch Parameters -->
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: var(--space-sm);">
+                    <div class="badge-dot" style="background-color: var(--color-primary); width: 8px; height: 8px;"></div>
+                    <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--color-text-main); margin: 0;">
+                        3. Harvest Batch Parameters
+                    </h3>
+                </div>
+                <p style="font-size: 12px; color: var(--color-text-muted); margin-bottom: var(--space-sm);">
+                    Define physical harvest timeline and aggregate volume collected.
+                </p>
+
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="season" class="form-label">Agricultural Season</label>
+                        <input type="text" id="season" name="season" class="form-control" placeholder="e.g. Rabi 2026" value="{{ season or '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="harvest_date" class="form-label">Harvest Date</label>
+                        <input type="date" id="harvest_date" name="harvest_date" class="form-control" value="{{ harvest_date or '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quantity" class="form-label">Total Harvested Qty (Qtl)</label>
+                        <input type="number" id="quantity" name="quantity" class="form-control" placeholder="e.g. 500" step="0.01" min="0.1" value="{{ quantity or '' }}">
+                    </div>
+                </div>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid var(--color-border);">
+
+            <!-- Step 4: Grain Quality Lab Assays -->
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: var(--space-sm);">
+                    <div class="badge-dot" style="background-color: var(--color-primary); width: 8px; height: 8px;"></div>
+                    <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--color-text-main); margin: 0;">
+                        4. Grain Quality Lab Assays
+                    </h3>
+                </div>
+                <p style="font-size: 12px; color: var(--color-text-muted); margin-bottom: var(--space-sm);">
+                    Mandatory verification metrics determining grade clearance and pricing multiplier.
+                </p>
+
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="moisture_content_percent" class="form-label">Tested Moisture (%)</label>
+                        <input type="number" id="moisture_content_percent" name="moisture_content_percent" class="form-control" placeholder="e.g. 11.5" step="0.1" min="0" max="100" value="{{ moisture or '' }}">
+                        <span class="form-hint">&lt;12% Optimal storage</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="grade" class="form-label">Assayed Grain Grade</label>
+                        <select id="grade" name="grade" class="form-select">
+                            <option value="A" {% if grade == 'A' or grade == 'Grade A' %}selected{% endif %}>Grade A (Premium Milling)</option>
+                            <option value="B" {% if grade == 'B' or grade == 'Grade B' %}selected{% endif %}>Grade B (Standard)</option>
+                            <option value="FAQ" {% if grade == 'FAQ' %}selected{% endif %}>Fair Average Quality (FAQ)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="purity_percent" class="form-label">Purity Percentage (%)</label>
+                        <input type="number" id="purity_percent" name="purity_percent" class="form-control" placeholder="e.g. 99.2" step="0.1" min="0" max="100" value="{{ purity or '' }}">
+                        <span class="form-hint">&gt;98% Clean grain target</span>
+                    </div>
+                </div>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid var(--color-border);">
+
+            <!-- Step 5: Commercial Pricing & Public Listing -->
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: var(--space-sm);">
+                    <div class="badge-dot" style="background-color: var(--color-primary); width: 8px; height: 8px;"></div>
+                    <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--color-text-main); margin: 0;">
+                        5. Commercial Pricing &amp; Public Mandi Listing
+                    </h3>
+                </div>
+                <p style="font-size: 12px; color: var(--color-text-muted); margin-bottom: var(--space-sm);">
+                    Establish the public order-book parameters with automated split-lot handling.
+                </p>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="price_per_qtl" class="form-label">
+                            Listing Price (₹ / Quintal) <span class="form-required">*</span>
+                        </label>
+                        <input type="number" id="price_per_qtl" name="price_per_qtl" class="form-control" style="font-weight: 700;" placeholder="e.g. 2300" step="10" min="1" required value="{{ price_per_qtl or (listing.price_per_qtl if listing else '') }}" data-calc-price-input>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="available_qty_qtl" class="form-label">
+                            Offered Quantity (Quintals) <span class="form-required">*</span>
+                        </label>
+                        <input type="number" id="available_qty_qtl" name="available_qty_qtl" class="form-control" style="font-weight: 700;" placeholder="e.g. 300" step="0.5" min="0" required value="{{ available_qty or (listing.available_qty_qtl if listing else '') }}" data-calc-qty-input>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="status" class="form-label">Listing Marketplace Status</label>
+                    <select id="status" name="status" class="form-select">
+                        <option value="active" {% if (listing and listing.status == 'active') or not listing %}selected{% endif %}>Active (Open for Buyer Orders)</option>
+                        <option value="inactive" {% if listing and listing.status == 'inactive' %}selected{% endif %}>Inactive (Paused / Private Draft)</option>
+                        {% if edit %}
+                            <option value="sold_out" {% if listing and listing.status == 'sold_out' %}selected{% endif %}>Sold Out</option>
+                        {% endif %}
+                    </select>
+                </div>
+
+                <!-- Client-side Image Upload Preview -->
+                <div class="form-group" style="margin-top: var(--space-md);">
+                    <label for="image" class="form-label">Lot Sample Photograph</label>
+                    <input type="file" id="image" name="image" class="form-control" accept="image/*" data-preview-target="farmer-image-preview">
+                    <span class="form-hint">Accepted formats: JPG, PNG, WEBP. Preview rendered below instantly.</span>
+
+                    <div style="margin-top: var(--space-sm);">
+                        <img id="farmer-image-preview" src="" alt="Client-side lot preview" style="display: none; max-width: 320px; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--radius-md); border: 2px solid var(--color-primary-border); box-shadow: var(--shadow-xs);">
+                    </div>
+                </div>
+
+                <!-- Projected Gross Realization Display -->
+                <div style="background-color: #ecfdf5; border: 1px solid var(--color-primary-border); border-radius: var(--radius-md); padding: var(--space-md); margin-top: var(--space-md); display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;">
+                    <div>
+                        <span style="font-size: 11px; text-transform: uppercase; color: var(--color-primary-dark); font-weight: 700;">Projected Gross Realization:</span>
+                        <div id="projected-realization" style="font-size: 1.6rem; font-weight: 800; color: var(--color-primary-dark); font-family: var(--font-mono);">
+                            ₹0.00
+                        </div>
+                    </div>
+                    <div style="font-size: 11px; color: var(--color-text-muted);">
+                        Atomic transaction commitment &amp; stock allocation
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Action Buttons -->
+            <div style="display: flex; gap: var(--space-sm); justify-content: flex-end; padding-top: var(--space-md); border-top: 1px solid var(--color-border);">
+                <button type="reset" class="btn btn-secondary">Reset Parameters</button>
+                <button type="submit" class="btn btn-primary btn-lg" data-confirm="Commit batch into agritrade_db with repeatable read concurrency locks?">
+                    {% if edit %}Save Listing Changes{% else %}Commit Atomic Batch &amp; Publish Listing{% endif %}
+                </button>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<!-- Extra Vanilla JS for Projected Gross Realization Calculation -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const priceInput = document.querySelector('[data-calc-price-input]');
+    const qtyInput = document.querySelector('[data-calc-qty-input]');
+    const display = document.getElementById('projected-realization');
+
+    function updateRealization() {
+        if (!priceInput || !qtyInput || !display) return;
+        const p = parseFloat(priceInput.value) || 0;
+        const q = parseFloat(qtyInput.value) || 0;
+        const total = p * q;
+        display.textContent = new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: 'INR',
+            maximumFractionDigits: 2
+        }).format(total) + (q > 0 ? ' for ' + q + ' Qtl' : '');
+    }
+
+    if (priceInput && qtyInput) {
+        priceInput.addEventListener('input', updateRealization);
+        qtyInput.addEventListener('input', updateRealization);
+        updateRealization();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}500 Server Error — AgriTrade Mandi Platform{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: var(--space-2xl) auto; text-align: center;">
+    <div class="card" style="padding: var(--space-2xl) var(--space-lg); box-shadow: var(--shadow-sm);">
+        <div style="display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background-color: var(--color-danger-bg); color: var(--color-danger-text); margin: 0 auto var(--space-md);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+        </div>
+        <span class="badge badge-danger" style="align-self: center; margin-bottom: var(--space-xs);">HTTP 500 Internal Error</span>
+        <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--color-text-main); margin-bottom: var(--space-xs);">Server Error Encountered</h1>
+        <p style="font-size: 14px; color: var(--color-text-muted); line-height: 1.5; margin-bottom: var(--space-lg);">
+            An unexpected transaction or database error occurred while processing your request. Any uncommitted state has been rolled back safely.
+        </p>
+        <div style="display: flex; gap: var(--space-sm); justify-content: center;">
+            <a href="{{ url_for('home') }}" class="btn btn-primary">Return to Homepage</a>
+            <a href="javascript:location.reload()" class="btn btn-secondary">Retry Action</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

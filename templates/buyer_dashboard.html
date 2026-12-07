@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Buyer Procurement Hub — AgriTrade{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md); flex-wrap: wrap;">
+    <div class="page-title-wrap">
+        <div class="page-badges" style="display: flex; gap: var(--space-xs); align-items: center; margin-bottom: var(--space-xs); flex-wrap: wrap;">
+            <span class="badge badge-active">Commercial Procurement Hub</span>
+            <span class="badge" style="background-color: var(--color-surface); color: var(--color-text-main); border: 1px solid var(--color-border); font-family: var(--font-mono); font-size: 11px;">
+                Direct Mill Supply
+            </span>
+        </div>
+        <h1 class="page-title" style="font-size: 1.85rem; font-weight: 800; margin-bottom: var(--space-xs);">
+            Buyer Procurement & Contract Clearing
+        </h1>
+        <p class="page-subtitle" style="color: var(--color-text-muted); font-size: 13.5px; margin: 0;">
+            Source verified grain batches directly from certified farmer holdings with simulated escrow protection and weighbridge loss verification.
+        </p>
+    </div>
+
+    <div class="page-actions">
+        {% if 'listings' in endpoints %}
+            <a href="{{ url_for('listings') }}" class="btn btn-primary">
+                Explore Grain Mandi &rarr;
+            </a>
+        {% else %}
+            <a href="/listings" class="btn btn-primary">
+                Explore Grain Mandi &rarr;
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Buyer Metric Cards -->
+<div class="stat-card-grid" style="margin-bottom: var(--space-xl);">
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">Committed Procurement</span>
+            <span class="stat-badge" style="background-color: var(--color-primary-light); color: var(--color-primary-dark);">Volume</span>
+        </div>
+        <div class="stat-value">280 <span style="font-size: 14px; font-weight: 500; color: var(--color-text-muted);">Qtl</span></div>
+        <span class="stat-subtext">Total grain volume procured</span>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">Active Orders</span>
+            <span class="stat-badge amber">In Transit</span>
+        </div>
+        <div class="stat-value">{{ orders|length if orders else '2' }} <span style="font-size: 14px; font-weight: 500; color: var(--color-text-muted);">Shipments</span></div>
+        <span class="stat-subtext">Currently en route to delivery gate</span>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">Simulated Escrow Balance</span>
+            <span class="stat-badge" style="background-color: var(--color-info-bg); color: var(--color-info-text);">Protected</span>
+        </div>
+        <div class="stat-value" style="font-family: var(--font-mono);">₹6,90,000</div>
+        <span class="stat-subtext">Held until weighbridge confirmation</span>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">Assay Pass Benchmark</span>
+            <span class="stat-badge">AGMARK</span>
+        </div>
+        <div class="stat-value">100%</div>
+        <span class="stat-subtext">Farmer declared moisture &le;12%</span>
+    </div>
+</div>
+
+<!-- Quick Actions & Links -->
+<div style="display: flex; gap: var(--space-sm); margin-bottom: var(--space-xl); flex-wrap: wrap;">
+    {% if 'orders' in endpoints %}
+        <a href="{{ url_for('orders') }}" class="btn btn-secondary">
+            🚚 Track Orders & Weighbridges
+        </a>
+    {% else %}
+        <a href="/orders" class="btn btn-secondary">
+            🚚 Track Orders & Weighbridges
+        </a>
+    {% endif %}
+    {% if 'listings' in endpoints %}
+        <a href="{{ url_for('listings') }}" class="btn btn-outline">
+            🌾 Browse Active Listings
+        </a>
+    {% else %}
+        <a href="/listings" class="btn btn-outline">
+            🌾 Browse Active Listings
+        </a>
+    {% endif %}
+</div>
+
+<!-- Recent Orders & Deliveries Overview -->
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--color-text-main);">
+                Active Procurement Contracts
+            </h3>
+            <span style="font-size: 12px; color: var(--color-text-muted);">Recent purchase orders and shipment status</span>
+        </div>
+        <span class="badge badge-active">Live Escrow</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Order Ref</th>
+                    <th>Commodity Lot</th>
+                    <th>Origin Producer</th>
+                    <th>Procured Qtl</th>
+                    <th>Contract Amount</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>#ORD-8492</code></td>
+                    <td>
+                        <strong>Sharbati Gold Wheat</strong>
+                        <div style="font-size: 11px; color: var(--color-text-muted);">Grade A+ · HD-2967</div>
+                    </td>
+                    <td>Verma Organic Agro (Sehore)</td>
+                    <td>80.0 Qtl</td>
+                    <td style="font-family: var(--font-mono); font-weight: 700;">₹1,84,000.00</td>
+                    <td><span class="badge badge-dispatched">In Transit / Dispatched</span></td>
+                    <td style="text-align: right;">
+                        <a href="/orders" class="btn btn-sm btn-outline">Track Receipt</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>#ORD-8488</code></td>
+                    <td>
+                        <strong>Basmati Paddy Long Grain</strong>
+                        <div style="font-size: 11px; color: var(--color-text-muted);">Grade A · Pusa 1121</div>
+                    </td>
+                    <td>Karnal Paddy Fields (Karnal)</td>
+                    <td>120.0 Qtl</td>
+                    <td style="font-family: var(--font-mono); font-weight: 700;">₹3,81,600.00</td>
+                    <td><span class="badge badge-delivered">Delivered & Received</span></td>
+                    <td style="text-align: right;">
+                        <a href="/orders" class="btn btn-sm btn-ghost">View Invoice</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

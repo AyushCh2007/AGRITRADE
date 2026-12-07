@@ -1,0 +1,1 @@
+{% extends 'admin_dashboard.html' if user and user.role == 'admin' else ('buyer_dashboard.html' if user and user.role == 'buyer' else 'farmer_dashboard.html') %}

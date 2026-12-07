@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Farm Confirmation — AgriTrade{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: var(--space-xl) auto;">
+    <div class="card" style="box-shadow: var(--shadow-md); border-color: var(--color-danger-border);">
+        <div class="card-header" style="background-color: var(--color-danger-bg); border-bottom-color: var(--color-danger-border);">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-danger-text);">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <h2 class="card-title" style="color: var(--color-danger-text); font-size: 1.15rem;">Confirm Farm Deletion</h2>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <p style="font-size: 14px; color: var(--color-text-main); margin-bottom: var(--space-md);">
+                Are you sure you want to delete the following registered farm?
+            </p>
+
+            <div style="background-color: var(--color-surface-subtle); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-md); margin-bottom: var(--space-md);">
+                <div style="font-size: 1.1rem; font-weight: 700; color: var(--color-text-main);">
+                    {{ farm.farm_name or farm.name }}
+                </div>
+                <div style="font-size: 13px; color: var(--color-text-muted); margin-top: 2px;">
+                    Location: {{ farm.district }}, {{ farm.state }}
+                </div>
+                <div style="font-size: 13px; color: var(--color-primary-dark); font-weight: 600; margin-top: 2px;">
+                    Cultivable Area: {{ farm.area_acres }} Acres
+                </div>
+            </div>
+
+            <div style="background-color: #fef2f2; border: 1px solid #fee2e2; border-radius: var(--radius-sm); padding: 10px; font-size: 12px; color: #991b1b; line-height: 1.5;">
+                <strong>Database Constraint Notice:</strong> A farm cannot be deleted if existing grain listings or active harvest records reference this parcel.
+            </div>
+
+            <form method="POST" style="margin-top: var(--space-lg); display: flex; gap: var(--space-sm); justify-content: flex-end;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token or session.get('csrf_token', '') }}">
+                <a href="{{ url_for('farms_list') if 'farms_list' in endpoints else '/' }}" class="btn btn-secondary">
+                    Cancel
+                </a>
+                <button type="submit" class="btn btn-danger" data-confirm="Are you absolutely sure you want to permanently delete this farm record?">
+                    Permanently Delete Farm
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

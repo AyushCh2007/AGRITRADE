@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In — AgriTrade Mandi Platform{% endblock %}
+
+{% block content %}
+<div style="max-width: 440px; margin: var(--space-xl) auto;">
+    <div class="card" style="box-shadow: var(--shadow-md);">
+        <div class="card-header" style="flex-direction: column; align-items: center; text-align: center; padding: var(--space-xl) var(--space-lg) var(--space-md); border-bottom: none;">
+            <div class="stat-icon" style="width: 48px; height: 48px; border-radius: 50%; margin-bottom: var(--space-xs);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                </svg>
+            </div>
+            <h1 class="card-title" style="font-size: 1.45rem;">Sign In to AgriTrade</h1>
+            <p class="card-subtitle">Access your farmer holdings or buyer procurement dashboard</p>
+        </div>
+
+        <div class="card-body" style="padding-top: 0;">
+            <form method="POST" action="{{ url_for('login') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token or session.get('csrf_token', '') }}">
+
+                <div class="form-group">
+                    <label for="email" class="form-label">
+                        Email Address <span class="form-required">*</span>
+                    </label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="name@example.com" required autofocus autocomplete="email" value="{{ request.form.get('email', '') }}">
+                </div>
+
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <label for="password" class="form-label" style="margin: 0;">
+                            Password <span class="form-required">*</span>
+                        </label>
+                    </div>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: var(--space-md);">
+                    Sign In
+                </button>
+            </form>
+        </div>
+
+        <div class="card-footer" style="justify-content: center; font-size: 13px;">
+            <span>Don't have an account?</span>
+            {% if 'register' in endpoints %}
+                <a href="{{ url_for('register') }}" style="font-weight: 600; margin-left: 6px;">Create an account</a>
+            {% else %}
+                <span style="font-weight: 600; margin-left: 6px; color: var(--color-primary);">Contact Admin</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

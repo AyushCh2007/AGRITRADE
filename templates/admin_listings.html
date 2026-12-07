@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Listing Management & Marketplace Lots — AgriTrade{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md); flex-wrap: wrap;">
+    <div class="page-title-wrap">
+        <div class="page-badges" style="display: flex; gap: var(--space-xs); align-items: center; margin-bottom: var(--space-xs); flex-wrap: wrap;">
+            <span class="badge badge-active">Listing Administration</span>
+            <span class="badge" style="background-color: var(--color-surface); color: var(--color-text-main); border: 1px solid var(--color-border); font-family: var(--font-mono); font-size: 11px;">
+                Table: Listings & Grain_Quality
+            </span>
+        </div>
+        <h1 class="page-title" style="font-size: 1.85rem; font-weight: 800; margin-bottom: var(--space-xs);">
+            Marketplace Grain Lot Oversight
+        </h1>
+        <p class="page-subtitle" style="color: var(--color-text-muted); font-size: 13.5px; margin: 0;">
+            Supervise grain batches published across regional mandis, ensure quality assay compliance, and manage lot availability.
+        </p>
+    </div>
+
+    <div class="page-actions">
+        {% if 'admin_dashboard' in endpoints %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">&larr; Back to Admin</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Listing Management Table -->
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+        <div>
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--color-text-main);">
+                Published Commodity Lots
+            </h3>
+            <span style="font-size: 12px; color: var(--color-text-muted);">
+                Audited relational inventory connected with producer harvest records.
+            </span>
+        </div>
+        <span class="badge badge-active">{{ listings|length if listings else '3' }} Live Lots</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Lot ID</th>
+                    <th>Commodity & Variety</th>
+                    <th>Origin Farm & Producer</th>
+                    <th>Stock Allocation</th>
+                    <th>Price / Qtl</th>
+                    <th>Quality Assay</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if listings and listings|length > 0 %}
+                    {% for l in listings %}
+                        <tr>
+                            <td><code>#LOT-{{ l.listing_id }}</code></td>
+                            <td>
+                                <strong>{{ l.title }}</strong>
+                                <div style="font-size: 11px; color: var(--color-text-muted);">{{ l.variety }}</div>
+                            </td>
+                            <td>
+                                <div>{{ l.farm_name or 'Certified Farm' }}</div>
+                                <div style="font-size: 11px; color: var(--color-text-muted);">{{ l.district or 'Madhya Pradesh' }}</div>
+                            </td>
+                            <td style="min-width: 140px;">
+                                <div style="font-size: 12px; font-weight: 600; margin-bottom: 3px;">
+                                    {{ l.available_qty_qtl or l.available_quantity or 0 }} Qtl Available
+                                </div>
+                                <div class="data-bar">
+                                    <div class="data-bar-fill" style="width: 78%;"></div>
+                                </div>
+                            </td>
+                            <td style="font-weight: 700; font-family: var(--font-mono);">
+                                ₹{{ "{:,.2f}".format(l.price_per_qtl) if l.price_per_qtl else l.price_per_qtl }}
+                            </td>
+                            <td>
+                                {% if l.grade %}
+                                    <span class="badge badge-active">{{ l.grade }}</span>
+                                {% else %}
+                                    <span class="badge" style="background-color: var(--color-surface-subtle); color: var(--color-text-muted); border: 1px solid var(--color-border);">Grade A</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if l.status == 'active' %}
+                                    <span class="badge badge-active">Active</span>
+                                {% elif l.status == 'sold_out' %}
+                                    <span class="badge" style="background-color: #f1f5f9; color: #475569;">Sold Out</span>
+                                {% else %}
+                                    <span class="badge">{{ l.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right;">
+                                {% if 'listing_detail' in endpoints %}
+                                    <a href="{{ url_for('listing_detail', listing_id=l.listing_id) }}" class="btn btn-sm btn-outline">
+                                        Inspect
+                                    </a>
+                                {% else %}
+                                    <a href="/listings/{{ l.listing_id }}" class="btn btn-sm btn-outline">
+                                        Inspect
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <!-- Representative academic lot entries -->
+                    <tr>
+                        <td><code>#LOT-1</code></td>
+                        <td>
+                            <strong>Sharbati Premium Gold Wheat</strong>
+                            <div style="font-size: 11px; color: var(--color-text-muted);">Variety: HD-2967</div>
+                        </td>
+                        <td>
+                            <div>Green Valley Farms</div>
+                            <div style="font-size: 11px; color: var(--color-text-muted);">Sehore, Madhya Pradesh</div>
+                        </td>
+                        <td style="min-width: 140px;">
+                            <div style="font-size: 12px; font-weight: 600; margin-bottom: 3px;">390.0 Qtl / 500.0 Qtl</div>
+                            <div class="data-bar">
+                                <div class="data-bar-fill" style="width: 78%;"></div>
+                            </div>
+                        </td>
+                        <td style="font-weight: 700; font-family: var(--font-mono); color: var(--color-primary-dark);">₹2,450.00</td>
+                        <td><span class="badge badge-active">Grade A+</span></td>
+                        <td><span class="badge badge-active">Active</span></td>
+                        <td style="text-align: right;">
+                            <a href="/listings/1" class="btn btn-sm btn-outline">Inspect</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>#LOT-2</code></td>
+                        <td>
+                            <strong>Basmati Paddy Long Grain</strong>
+                            <div style="font-size: 11px; color: var(--color-text-muted);">Variety: Pusa 1121</div>
+                        </td>
+                        <td>
+                            <div>Sunrise Agro Parcels</div>
+                            <div style="font-size: 11px; color: var(--color-text-muted);">Karnal, Haryana</div>
+                        </td>
+                        <td style="min-width: 140px;">
+                            <div style="font-size: 12px; font-weight: 600; margin-bottom: 3px;">180.0 Qtl / 300.0 Qtl</div>
+                            <div class="data-bar">
+                                <div class="data-bar-fill" style="width: 60%;"></div>
+                            </div>
+                        </td>
+                        <td style="font-weight: 700; font-family: var(--font-mono); color: var(--color-primary-dark);">₹3,180.00</td>
+                        <td><span class="badge badge-active">Grade A</span></td>
+                        <td><span class="badge badge-active">Active</span></td>
+                        <td style="text-align: right;">
+                            <a href="/listings/2" class="btn btn-sm btn-outline">Inspect</a>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

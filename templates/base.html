@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AgriTrade — Farmer-to-Buyer Grain Marketplace{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    {% set endpoints = url_for.__globals__["current_app"].view_functions.keys() if (url_for and url_for.__globals__ and 'current_app' in url_for.__globals__) else [] %}
+
+    <!-- Top Navigation Bar -->
+    <header class="navbar-wrapper">
+        <div class="app-container navbar">
+            <div style="display: flex; align-items: center; gap: var(--space-md);">
+                <button type="button" class="nav-toggle-btn" aria-label="Toggle navigation menu" aria-expanded="false">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <a href="{{ url_for('home') if 'home' in endpoints else '/' }}" class="navbar-brand">
+                    <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                    </svg>
+                    <span>AgriTrade</span>
+                    <span class="brand-tag">Mandi</span>
+                </a>
+            </div>
+
+            <!-- Role-aware Navigation Links -->
+            <nav class="navbar-nav">
+                <a href="{{ url_for('home') if 'home' in endpoints else '/' }}" class="nav-link">Home</a>
+                
+                {% if 'listings' in endpoints %}
+                    <a href="{{ url_for('listings') }}" class="nav-link">Marketplace</a>
+                {% endif %}
+
+                {% if user %}
+                    {% if user.role == 'farmer' %}
+                        {% if 'farms_list' in endpoints %}
+                            <a href="{{ url_for('farms_list') }}" class="nav-link">My Farms</a>
+                        {% elif 'farmer.farms_list' in endpoints %}
+                            <a href="{{ url_for('farmer.farms_list') }}" class="nav-link">My Farms</a>
+                        {% endif %}
+                        {% if 'harvests_list' in endpoints %}
+                            <a href="{{ url_for('harvests_list') }}" class="nav-link">My Harvests</a>
+                        {% elif 'farmer.harvests_list' in endpoints %}
+                            <a href="{{ url_for('farmer.harvests_list') }}" class="nav-link">My Harvests</a>
+                        {% endif %}
+                        {% if 'farmer.listings_list' in endpoints %}
+                            <a href="{{ url_for('farmer.listings_list') }}" class="nav-link">My Listings</a>
+                        {% elif 'listings_list' in endpoints %}
+                            <a href="{{ url_for('listings_list') }}" class="nav-link">My Listings</a>
+                        {% elif 'farmer_listings' in endpoints %}
+                            <a href="{{ url_for('farmer_listings') }}" class="nav-link">My Listings</a>
+                        {% endif %}
+                    {% elif user.role == 'buyer' %}
+                        {% if 'orders' in endpoints %}
+                            <a href="{{ url_for('orders') }}" class="nav-link">My Orders</a>
+                        {% elif 'buyer_orders' in endpoints %}
+                            <a href="{{ url_for('buyer_orders') }}" class="nav-link">My Orders</a>
+                        {% endif %}
+                    {% elif user.role == 'admin' %}
+                        {% if 'admin_dashboard' in endpoints %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="nav-link">Admin Hub</a>
+                        {% endif %}
+                        {% if 'admin_reports' in endpoints %}
+                            <a href="{{ url_for('admin_reports') }}" class="nav-link">SQL Reports</a>
+                        {% endif %}
+                    {% endif %}
+                {% endif %}
+            </nav>
+
+            <!-- User Authentication / Profile Area -->
+            <div class="navbar-user-area">
+                {% if user %}
+                    <div class="user-badge">
+                        <span class="user-avatar" title="{{ user.name }}">{{ user.name[:2]|upper if user.name else 'U' }}</span>
+                        <span style="font-weight: 600;">{{ user.name }}</span>
+                        <span class="role-pill">
+                            <span class="role-dot"></span>
+                            Role: {{ user.role|capitalize }} (Simulated)
+                        </span>
+                        {% if 'logout' in endpoints %}
+                            <a href="{{ url_for('logout') }}" class="btn btn-sm btn-ghost">Logout</a>
+                        {% else %}
+                            <a href="/logout" class="btn btn-sm btn-ghost">Logout</a>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    {% if 'login' in endpoints %}
+                        <a href="{{ url_for('login') }}" class="btn btn-sm btn-outline">Login</a>
+                    {% else %}
+                        <a href="/login" class="btn btn-sm btn-outline">Login</a>
+                    {% endif %}
+                    {% if 'register' in endpoints %}
+                        <a href="{{ url_for('register') }}" class="btn btn-sm btn-primary">Register</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Reference Mandi Spot Price Ticker Bar -->
+        <div class="mandi-ticker-bar">
+            <div class="app-container mandi-ticker-inner">
+                <div class="mandi-ticker-items">
+                    <span class="ticker-badge">Mandi Spot Ticker</span>
+                    <span class="ticker-item"><span class="ticker-label">Wheat Sharbati:</span> <span class="ticker-price">₹2,420/qtl</span></span>
+                    <span style="opacity: 0.3;">|</span>
+                    <span class="ticker-item"><span class="ticker-label">Basmati Paddy (1121):</span> <span class="ticker-price">₹3,880/qtl</span></span>
+                    <span style="opacity: 0.3;">|</span>
+                    <span class="ticker-item"><span class="ticker-label">Yellow Maize:</span> <span class="ticker-price">₹1,950/qtl</span></span>
+                    <span style="opacity: 0.3;">|</span>
+                    <span class="ticker-item"><span class="ticker-label">Mustard Seed:</span> <span class="ticker-price">₹5,120/qtl</span></span>
+                </div>
+                <div class="ticker-guarantee">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    <span>Simulated Escrow Protection Active</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Flash Notification Messages -->
+    <div class="app-container flash-container flash-messages" id="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category if category else 'info' }} {{ category }}" role="alert">
+                        <div class="flash-content">
+                            <svg class="flash-icon" viewBox="0 0 20 20" fill="currentColor">
+                                {% if category == 'success' %}
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                {% elif category in ['error', 'danger'] %}
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                                {% elif category == 'warning' %}
+                                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                {% else %}
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                                {% endif %}
+                            </svg>
+                            <span class="flash-text">{{ message }}</span>
+                        </div>
+                        <button type="button" class="flash-close-btn" aria-label="Dismiss notification">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="main-content app-container container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Academic DBMS Capstone Footer -->
+    <footer class="footer">
+        <div class="app-container">
+            <div class="footer-grid">
+                <div class="footer-brand-col">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                        </svg>
+                        <span style="font-weight: 800; font-size: 1.15rem; color: var(--color-primary-dark);">AgriTrade</span>
+                    </div>
+                    <p class="footer-desc">
+                        High-trust, direct agricultural commodity procurement portal connecting verified grain growers with industrial millers and food processors with simulated settlement.
+                    </p>
+                    <div class="footer-tech-tags">
+                        <span class="tech-tag">MySQL 8.0</span>
+                        <span class="tech-tag">Python Flask</span>
+                        <span class="tech-tag">Normalized 10-Table Schema</span>
+                        <span class="tech-tag">InnoDB ACID Transactions</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div>
+                    &copy; 2026 AgriTrade Engineering. Academic DBMS Capstone Project.
+                </div>
+                <div class="footer-disclaimer">
+                    Important: All crop data and prices are fictional/illustrative. Payments and weighbridge records are simulated.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Vanilla JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

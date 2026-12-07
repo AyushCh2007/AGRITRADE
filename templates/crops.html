@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Commodity Catalog — AgriTrade{% endblock %}
+
+{% block content %}
+<div class="page-header" style="margin-bottom: var(--space-lg);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-md);">
+        <div>
+            <h1 class="page-title">Supported Agricultural Commodities</h1>
+            <p class="page-subtitle">Standardized crop classifications, MSP benchmarks, and grading specifications</p>
+        </div>
+        <a href="{{ url_for('listings') }}" class="btn btn-primary">
+            Browse Active Lots in Marketplace &rarr;
+        </a>
+    </div>
+</div>
+
+<div class="card" style="box-shadow: var(--shadow-sm);">
+    <div class="card-header">
+        <h2 class="card-title" style="font-size: 1.15rem;">Crops Directory</h2>
+        <span class="badge badge-success">{{ crops|length }} Registered Crops</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Crop ID</th>
+                    <th>Crop Name</th>
+                    <th>Category</th>
+                    <th>Standard Units</th>
+                    <th>Mandi MSP Benchmark</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for crop in crops %}
+                <tr>
+                    <td style="font-family: monospace; font-weight: 600;">#{{ crop.crop_id }}</td>
+                    <td>
+                        <strong style="color: var(--color-text-main); font-size: 15px;">{{ crop.crop_name }}</strong>
+                    </td>
+                    <td>
+                        <span class="badge badge-outline">{{ crop.category }}</span>
+                    </td>
+                    <td>Quintal (qtl = 100 kg)</td>
+                    <td style="font-weight: 600; color: var(--color-primary-dark);">
+                        {% if crop.crop_name == 'Wheat' %}₹2,425 / qtl
+                        {% elif crop.crop_name == 'Basmati Rice' %}₹3,850 / qtl
+                        {% elif crop.crop_name == 'Yellow Maize' %}₹1,950 / qtl
+                        {% elif crop.crop_name == 'Mustard' %}₹5,450 / qtl
+                        {% elif 'Chana' in crop.crop_name %}₹5,200 / qtl
+                        {% elif crop.crop_name == 'Soybean' %}₹4,600 / qtl
+                        {% else %}₹2,200 / qtl{% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-success">Active Trading</span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: var(--space-xl); color: var(--color-text-muted);">
+                        No crop commodities currently registered.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

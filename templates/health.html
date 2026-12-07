@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}System Diagnostics & Health — AgriTrade{% endblock %}
+
+{% block content %}
+<div class="page-header" style="margin-bottom: var(--space-lg);">
+    <h1 class="page-title">System Diagnostics &amp; Health</h1>
+    <p class="page-subtitle">Real-time status of AgriTrade application services, database connection, and schema integrity</p>
+</div>
+
+<div class="stat-grid" style="margin-bottom: var(--space-lg);">
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-label">Web Application</span>
+            <span class="badge badge-success">ONLINE</span>
+        </div>
+        <div class="stat-value" style="color: var(--color-success); font-size: 1.5rem;">Operational</div>
+        <div class="stat-meta">Flask 3.0 / Python runtime active</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-label">Database Subsystem</span>
+            <span class="badge {% if db_status == 'CONNECTED' %}badge-success{% else %}badge-warning{% endif %}">
+                {{ db_status }}
+            </span>
+        </div>
+        <div class="stat-value" style="font-size: 1.5rem; {% if db_status == 'CONNECTED' %}color: var(--color-success);{% else %}color: #d97706;{% endif %}">
+            {% if db_status == 'CONNECTED' %}MySQL 3306{% else %}Demo Fallback Mode{% endif %}
+        </div>
+        <div class="stat-meta">
+            {% if db_status == 'CONNECTED' %}InnoDB ACID pool active{% else %}In-memory catalog &amp; session auth enabled{% endif %}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-label">Security Protocol</span>
+            <span class="badge badge-success">ACTIVE</span>
+        </div>
+        <div class="stat-value" style="color: var(--color-primary); font-size: 1.5rem;">CSRF + Scrypt</div>
+        <div class="stat-meta">Role-based access control enforced</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title" style="font-size: 1.15rem;">Architecture Specifications</h2>
+    </div>
+    <div class="card-body">
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span class="detail-label">Schema Normalization</span>
+                <span class="detail-val">3rd Normal Form (3NF) relational tables</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Isolation Level</span>
+                <span class="detail-val">REPEATABLE READ with transactional rollback</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Parameterized SQL</span>
+                <span class="detail-val">Strictly enforced (%s binding, zero ORM)</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Escrow Mechanism</span>
+                <span class="detail-val">Simulated 3-way handshake (Buyer &rarr; Escrow &rarr; Farmer)</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

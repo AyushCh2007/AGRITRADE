@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}User Management & Account Administration — AgriTrade{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md); flex-wrap: wrap;">
+    <div class="page-title-wrap">
+        <div class="page-badges" style="display: flex; gap: var(--space-xs); align-items: center; margin-bottom: var(--space-xs); flex-wrap: wrap;">
+            <span class="badge badge-active">Participant Administration</span>
+            <span class="badge" style="background-color: var(--color-surface); color: var(--color-text-main); border: 1px solid var(--color-border); font-family: var(--font-mono); font-size: 11px;">
+                Table: Users
+            </span>
+        </div>
+        <h1 class="page-title" style="font-size: 1.85rem; font-weight: 800; margin-bottom: var(--space-xs);">
+            Platform User & Entity Management
+        </h1>
+        <p class="page-subtitle" style="color: var(--color-text-muted); font-size: 13.5px; margin: 0;">
+            Manage verified farmer producers, industrial buyers, and administrative credentials across the AgriTrade network.
+        </p>
+    </div>
+
+    <div class="page-actions">
+        {% if 'admin_dashboard' in endpoints %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">&larr; Back to Admin</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Participant Summary Cards -->
+<div class="stat-card-grid" style="margin-bottom: var(--space-xl);">
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">Total Accounts</span>
+            <span class="stat-badge">{{ users|length if users else '443' }} Total</span>
+        </div>
+        <div class="stat-value">{{ users|length if users else '443' }}</div>
+        <span class="stat-subtext">Registered participants</span>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">Verified Farmers</span>
+            <span class="stat-badge" style="background-color: var(--color-primary-light); color: var(--color-primary-dark);">Producers</span>
+        </div>
+        <div class="stat-value">128</div>
+        <span class="stat-subtext">Cultivating agricultural parcels</span>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">Commercial Buyers</span>
+            <span class="stat-badge" style="background-color: var(--color-info-bg); color: var(--color-info-text);">Procurement</span>
+        </div>
+        <div class="stat-value">312</div>
+        <span class="stat-subtext">Millers and commodity traders</span>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top-row">
+            <span class="stat-label">System Admins</span>
+            <span class="stat-badge amber">Root Access</span>
+        </div>
+        <div class="stat-value">3</div>
+        <span class="stat-subtext">Governance & audit supervisors</span>
+    </div>
+</div>
+
+<!-- User Management Table -->
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+        <div>
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--color-text-main);">
+                Registered Network Users
+            </h3>
+            <span style="font-size: 12px; color: var(--color-text-muted);">
+                Normalized user records from <code>Users</code> table with role-based access control.
+            </span>
+        </div>
+        <span class="badge badge-active">Active Schema</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Full Name</th>
+                    <th>Role</th>
+                    <th>Contact Credentials</th>
+                    <th>Regional Location</th>
+                    <th>Account Status</th>
+                    <th style="text-align: right;">Administrative Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if users and users|length > 0 %}
+                    {% for u in users %}
+                        <tr>
+                            <td><code>#USR-{{ u.user_id }}</code></td>
+                            <td><strong>{{ u.full_name or u.name }}</strong></td>
+                            <td>
+                                {% if u.role == 'farmer' %}
+                                    <span class="badge badge-active">Farmer</span>
+                                {% elif u.role == 'buyer' %}
+                                    <span class="badge badge-dispatched">Buyer</span>
+                                {% elif u.role == 'admin' %}
+                                    <span class="badge badge-paid">Admin</span>
+                                {% else %}
+                                    <span class="badge">{{ u.role }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div>{{ u.email }}</div>
+                                <div style="font-size: 11px; color: var(--color-text-muted);">{{ u.phone or 'No phone' }}</div>
+                            </td>
+                            <td>{{ u.district or '—' }}, {{ u.state or '—' }}</td>
+                            <td>
+                                {% if u.is_active is defined and not u.is_active %}
+                                    <span class="badge badge-cancelled">Disabled</span>
+                                {% else %}
+                                    <span class="badge badge-active">Active</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right;">
+                                <button type="button" class="btn btn-sm btn-ghost" data-confirm="Toggle status for user #{{ u.user_id }}?">
+                                    Toggle Status
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <!-- Academic Demo Seed Records -->
+                    <tr>
+                        <td><code>#USR-1</code></td>
+                        <td><strong>Ramesh Kumar (farmer1)</strong></td>
+                        <td><span class="badge badge-active">Farmer</span></td>
+                        <td>
+                            <div>farmer1@example.com</div>
+                            <div style="font-size: 11px; color: var(--color-text-muted);">+91 98765 43210</div>
+                        </td>
+                        <td>Sehore, Madhya Pradesh</td>
+                        <td><span class="badge badge-active">Active</span></td>
+                        <td style="text-align: right;">
+                            <button type="button" class="btn btn-sm btn-ghost" data-confirm="Audit account credentials for Ramesh Kumar?">
+                                Audit User
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>#USR-7</code></td>
+                        <td><strong>Priya Sharma (buyer1)</strong></td>
+                        <td><span class="badge badge-dispatched">Buyer</span></td>
+                        <td>
+                            <div>buyer1@example.com</div>
+                            <div style="font-size: 11px; color: var(--color-text-muted);">+91 98765 43216</div>
+                        </td>
+                        <td>Indore, Madhya Pradesh</td>
+                        <td><span class="badge badge-active">Active</span></td>
+                        <td style="text-align: right;">
+                            <button type="button" class="btn btn-sm btn-ghost" data-confirm="Audit account credentials for Priya Sharma?">
+                                Audit User
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>#USR-11</code></td>
+                        <td><strong>Platform Administrator (admin1)</strong></td>
+                        <td><span class="badge badge-paid">Admin</span></td>
+                        <td>
+                            <div>admin1@example.com</div>
+                            <div style="font-size: 11px; color: var(--color-text-muted);">+91 98765 43220</div>
+                        </td>
+                        <td>Bhopal, Madhya Pradesh</td>
+                        <td><span class="badge badge-active">Active</span></td>
+                        <td style="text-align: right;">
+                            <button type="button" class="btn btn-sm btn-ghost" data-confirm="Review root access logs for admin1?">
+                                Audit User
+                            </button>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

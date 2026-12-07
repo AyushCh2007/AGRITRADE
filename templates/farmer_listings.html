@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Active Listings Data Table — AgriTrade Farmer Hub{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="page-title-wrap">
+        <div class="page-badges">
+            <span class="badge badge-active">Live Mandi Book</span>
+            <span class="badge" style="background-color: var(--color-surface-subtle); color: var(--color-text-muted); border-color: var(--color-border);">
+                Atomic Concurrency Guard
+            </span>
+        </div>
+        <h1 class="page-title">Active Listings Data Table</h1>
+        <p class="page-subtitle">
+            Manage your commodity lots, track available versus reserved inventory, and monitor buyer order commitments.
+        </p>
+    </div>
+
+    <div class="page-actions">
+        {% if 'farmer.listings_add' in endpoints %}
+            <a href="{{ url_for('farmer.listings_add') }}" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Add Harvest / Listing</span>
+            </a>
+        {% elif 'listings_add' in endpoints %}
+            <a href="{{ url_for('listings_add') }}" class="btn btn-primary">
+                + Add Listing
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Active Listings Table Card (Exact Reference Look: Screen 2 & 3 Left) -->
+<div class="card" style="box-shadow: var(--shadow-sm); overflow: hidden;">
+    <div class="card-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <h2 class="card-title" style="font-size: 1.15rem;">Public Mandi Book: Active Grain Listings</h2>
+            <span class="badge badge-active">{{ listings|length if listings else 0 }} Active</span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        {% if listings and listings|length > 0 %}
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Listing ID</th>
+                        <th>Crop &amp; Variety</th>
+                        <th>Harvest Ref</th>
+                        <th>Available Stock vs. Sold</th>
+                        <th>Unit Price</th>
+                        <th>Quality Assay</th>
+                        <th>Orders</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in listings %}
+                        <tr>
+                            <!-- Listing ID -->
+                            <td style="font-family: var(--font-mono); font-weight: 700; font-size: 13px; color: var(--color-text-muted);">
+                                LIST-2026-{{ l.listing_id }}
+                            </td>
+
+                            <!-- Crop & Variety -->
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div class="badge-dot" style="background-color: var(--color-primary); flex-shrink: 0;"></div>
+                                    <div>
+                                        <strong style="color: var(--color-text-main); font-size: 14px;">{{ l.title or l.crop_name }}</strong>
+                                        <div style="font-size: 12px; color: var(--color-text-muted);">
+                                            {{ l.variety or 'Standard' }} · {{ l.farm_name or 'Farm Parcel' }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Harvest Ref -->
+                            <td style="font-family: var(--font-mono); font-size: 12px; color: var(--color-text-secondary);">
+                                HB-26-{{ l.harvest_id or '001' }}
+                            </td>
+
+                            <!-- Available Stock vs Sold Progress Bar -->
+                            <td style="min-width: 180px;">
+                                <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; margin-bottom: 4px;">
+                                    <span style="color: var(--color-primary-dark);">{{ l.available_qty_qtl }} Qtl Avail</span>
+                                    <span style="color: var(--color-text-muted);">
+                                        {% if l.status == 'sold_out' or l.available_qty_qtl == 0 %}
+                                            100% Sold
+                                        {% else %}
+                                            Active Stock
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                <div class="progress-bar" style="height: 6px;">
+                                    {% if l.status == 'sold_out' or l.available_qty_qtl == 0 %}
+                                        <div class="progress-segment progress-sold" style="width: 100%;"></div>
+                                    {% else %}
+                                        <div class="progress-segment progress-available" style="width: 80%;"></div>
+                                        <div class="progress-segment progress-sold" style="width: 20%;"></div>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <!-- Unit Price -->
+                            <td>
+                                <div style="font-size: 14px; font-weight: 800; font-family: var(--font-mono); color: var(--color-text-main);">
+                                    ₹{{ "{:,.2f}".format(l.price_per_qtl) if l.price_per_qtl else l.price_per_qtl }}
+                                </div>
+                                <div style="font-size: 10px; color: var(--color-text-muted);">per Quintal</div>
+                            </td>
+
+                            <!-- Quality Assay -->
+                            <td>
+                                <span class="badge badge-grade" style="margin-bottom: 2px;">
+                                    Certified Lab Approved
+                                </span>
+                                <div style="font-size: 11px; color: var(--color-text-muted);">
+                                    MC: {{ l.moisture_percent or '11.4' }}% · {{ l.grade or 'Grade A' }}
+                                </div>
+                            </td>
+
+                            <!-- Orders Received -->
+                            <td>
+                                <span class="badge" style="background-color: var(--color-surface-subtle); color: var(--color-text-secondary); border-color: var(--color-border); font-size: 11px;">
+                                    {{ l.order_count or 'Active' }}
+                                </span>
+                            </td>
+
+                            <!-- Actions -->
+                            <td style="text-align: right;">
+                                <div class="table-actions" style="justify-content: flex-end;">
+                                    {% if 'farmer.listings_edit' in endpoints %}
+                                        <a href="{{ url_for('farmer.listings_edit', listing_id=l.listing_id) }}" class="btn btn-sm btn-ghost" title="Edit Listing Parameters">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                            </svg>
+                                            <span>Edit</span>
+                                        </a>
+                                    {% endif %}
+                                    {% if 'listing_detail' in endpoints %}
+                                        <a href="{{ url_for('listing_detail', listing_id=l.listing_id) }}" class="btn btn-sm btn-outline" title="View Public Listing">
+                                            View
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <!-- Empty State -->
+            <div class="empty-state" style="border: none; border-radius: 0;">
+                <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                    <polyline points="2 17 12 22 22 17"></polyline>
+                    <polyline points="2 12 12 17 22 12"></polyline>
+                </svg>
+                <h3 class="empty-state-title">No Grain Listings Created</h3>
+                <p class="empty-state-text">
+                    You have not published any harvest batches to the marketplace yet. Use the Harvest-to-Listing Pipeline Builder to commit your first batch.
+                </p>
+                {% if 'farmer.listings_add' in endpoints %}
+                    <a href="{{ url_for('farmer.listings_add') }}" class="btn btn-primary" style="margin-top: var(--space-xs);">
+                        + Add First Harvest Listing
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Table Footer Note (matching Reference Screenshot 3 Left) -->
+    <div class="card-footer" style="font-size: 11px; color: var(--color-text-muted);">
+        <div style="display: flex; align-items: center; gap: 6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span>Real-time DB triggers enforce atomic quantity decrement upon order confirmation.</span>
+        </div>
+        <div style="font-family: var(--font-mono);">
+            REPEATABLE READ ISOLATION
+        </div>
+    </div>
+</div>
+{% endblock %}

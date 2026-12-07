@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}My Harvest Batches — AgriTrade{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <div class="page-badges">
+            <span class="badge badge-active">Seasonal Harvest Yields</span>
+            <span class="badge" style="background-color: var(--color-surface-subtle); color: var(--color-text-muted); border-color: var(--color-border);">
+                FK: Farms &amp; Crops
+            </span>
+        </div>
+        <h1 class="page-title">My Harvest Records</h1>
+        <p class="page-subtitle">
+            Record seasonal crop yields produced across your registered farms to initialize marketplace grain listings.
+        </p>
+    </div>
+
+    <div class="page-actions">
+        <a href="#record-harvest-section" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Record Harvest Batch</span>
+        </a>
+    </div>
+</div>
+
+<!-- Harvest Records Table -->
+<div class="card" style="margin-bottom: var(--space-2xl); box-shadow: var(--shadow-xs);">
+    <div class="card-header">
+        <h2 class="card-title" style="font-size: 1.15rem;">Logged Harvest Batches</h2>
+        <span class="badge badge-active">{{ harvests|length if harvests else 0 }} Recorded</span>
+    </div>
+
+    <div class="table-responsive">
+        {% if harvests and harvests|length > 0 %}
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Batch Ref</th>
+                        <th>Origin Farm</th>
+                        <th>Commodity Crop</th>
+                        <th>Season</th>
+                        <th>Harvest Date</th>
+                        <th>Harvested Qty</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in harvests %}
+                        <tr>
+                            <td style="font-family: var(--font-mono); font-weight: 700; color: var(--color-primary-dark);">
+                                HB-2026-{{ h.harvest_id }}
+                            </td>
+                            <td>
+                                <strong>{{ h.farm_name or h.name or 'Farm' }}</strong>
+                            </td>
+                            <td>
+                                <span class="badge badge-grade">{{ h.crop_name or 'Wheat' }}</span>
+                            </td>
+                            <td>{{ h.season or 'Rabi 2026' }}</td>
+                            <td>{{ h.harvest_date or 'Recent' }}</td>
+                            <td>
+                                <strong style="color: var(--color-primary-dark);">{{ h.quantity_harvested_qtl or h.quantity }} Qtl</strong>
+                            </td>
+                            <td style="text-align: right;">
+                                {% if 'farmer.listings_add' in endpoints %}
+                                    <a href="{{ url_for('farmer.listings_add') }}?harvest_id={{ h.harvest_id }}" class="btn btn-sm btn-primary">
+                                        + Publish Listing
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state" style="border: none; border-radius: 0;">
+                <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                </svg>
+                <h3 class="empty-state-title">No Harvest Batches Recorded</h3>
+                <p class="empty-state-text">
+                    You have not logged any seasonal harvest yields yet. Record a harvest from your registered farms below to publish listings.
+                </p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Record New Harvest Form Section -->
+<section id="record-harvest-section" style="max-width: 680px; margin: 0 auto;">
+    <div class="card" style="box-shadow: var(--shadow-sm); border-top: 4px solid var(--color-primary);">
+        <div class="card-header">
+            <div>
+                <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--color-primary);">Batch Yield Logging</span>
+                <h2 class="card-title" style="font-size: 1.2rem;">Record Seasonal Harvest Yield</h2>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('harvest_add') if 'harvest_add' in endpoints else url_for('harvests_list') if 'harvests_list' in endpoints else '' }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token or session.get('csrf_token', '') }}">
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="farm_id" class="form-label">
+                            Origin Farm <span class="form-required">*</span>
+                        </label>
+                        <select id="farm_id" name="farm_id" class="form-select" required>
+                            <option value="">Select Cultivated Farm</option>
+                            {% if farms %}
+                                {% for f in farms %}
+                                    <option value="{{ f.farm_id }}">{{ f.farm_name or f.name }} ({{ f.district }})</option>
+                                {% endfor %}
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="crop_id" class="form-label">
+                            Commodity Crop <span class="form-required">*</span>
+                        </label>
+                        <select id="crop_id" name="crop_id" class="form-select" required>
+                            <option value="">Select Crop Type</option>
+                            {% if crops %}
+                                {% for c in crops %}
+                                    <option value="{{ c.crop_id }}">{{ c.crop_name or c.name }}</option>
+                                {% endfor %}
+                            {% endif %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="season" class="form-label">
+                            Agricultural Season <span class="form-required">*</span>
+                        </label>
+                        <input type="text" id="season" name="season" class="form-control" placeholder="e.g. Rabi 2026 / Kharif 2025" required value="{{ request.form.get('season', '') }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="harvest_date" class="form-label">Harvest Completion Date</label>
+                        <input type="date" id="harvest_date" name="harvest_date" class="form-control" value="{{ request.form.get('harvest_date', '') }}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity_harvested_qtl" class="form-label">
+                        Total Quantity Harvested (Quintals) <span class="form-required">*</span>
+                    </label>
+                    <input type="number" id="quantity_harvested_qtl" name="quantity_harvested_qtl" class="form-control" placeholder="e.g. 500.0" step="0.01" min="0.1" required value="{{ request.form.get('quantity_harvested_qtl', '') }}">
+                    <span class="form-hint">Gross yield in quintals. Must be positive (&gt; 0).</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: var(--space-md);">
+                    Save & Commit Harvest Batch
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

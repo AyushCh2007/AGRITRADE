@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}{{ listing.title or listing.crop_name }} — AgriTrade Mandi Platform{% endblock %}
+
+{% block content %}
+<!-- Back to Marketplace Breadcrumb -->
+<div style="margin-bottom: var(--space-md);">
+    <a href="{{ url_for('listings') if 'listings' in endpoints else '/' }}" class="btn btn-sm btn-ghost" style="padding-left: 0;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Back to Marketplace</span>
+    </a>
+</div>
+
+<!-- Main 2-Column Detail Layout -->
+<div style="display: grid; grid-template-columns: 1.6fr 1.1fr; gap: var(--space-xl); align-items: start;">
+    <!-- Left Column: Gallery, Specs & Quality Assay -->
+    <div>
+        <!-- Main Grain Lot Card -->
+        <div class="card" style="margin-bottom: var(--space-lg); overflow: hidden;">
+            <!-- Gallery / Hero Image Area -->
+            <div class="listing-image-wrapper" style="aspect-ratio: 16 / 9; max-height: 380px;">
+                {% if listing.image_path %}
+                    <img src="{{ url_for('static', filename=listing.image_path) }}" alt="{{ listing.title or listing.crop_name }}" class="listing-image" id="main-gallery-image">
+                {% else %}
+                    <div class="listing-placeholder">
+                        <svg class="listing-placeholder-icon" style="width: 64px; height: 64px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                        </svg>
+                        <span class="listing-placeholder-text" style="font-size: 14px;">{{ listing.variety or 'Certified Harvest Lot' }}</span>
+                    </div>
+                {% endif %}
+
+                <div class="listing-badge-top-left">
+                    <span class="badge badge-grade" style="font-size: 13px; padding: 4px 10px;">{{ listing.grade or 'Grade A' }}</span>
+                    {% if listing.season %}
+                        <span class="badge" style="background-color: var(--color-accent-light); color: var(--color-accent); border-color: var(--color-accent-border); font-size: 13px; padding: 4px 10px;">{{ listing.season }}</span>
+                    {% endif %}
+                </div>
+                <div class="listing-badge-bottom-right" style="font-size: 12px; padding: 3px 8px;">
+                    BATCH #{{ listing.listing_id }}
+                </div>
+            </div>
+
+            <!-- Title & Location Details -->
+            <div class="card-body">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md); margin-bottom: var(--space-xs);">
+                    <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--color-text-main);">{{ listing.title or listing.crop_name }}</h1>
+                    {% if listing.status == 'sold_out' or listing.available_qty_qtl == 0 %}
+                        <span class="badge badge-sold_out">Sold Out</span>
+                    {% else %}
+                        <span class="badge badge-active">Active Marketplace Lot</span>
+                    {% endif %}
+                </div>
+
+                <div class="listing-location" style="font-size: 14px; margin-bottom: var(--space-md);">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <span>
+                        {{ listing.farm_name or 'Registered Farm' }}{% if listing.district %}, {{ listing.district }}{% endif %}{% if listing.state %}, {{ listing.state }}{% endif %}
+                    </span>
+                </div>
+
+                <!-- Key Facts Grid -->
+                <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: var(--space-xs); color: var(--color-text-main);">
+                    Key Lot Facts
+                </h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-lg);">
+                    <div style="background-color: var(--color-surface-subtle); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-xs) var(--space-sm);">
+                        <span style="font-size: 11px; text-transform: uppercase; color: var(--color-text-muted); font-weight: 600;">Crop Variety</span>
+                        <div style="font-weight: 700; color: var(--color-text-main); font-size: 13px;">{{ listing.variety or 'Standard' }}</div>
+                    </div>
+                    <div style="background-color: var(--color-surface-subtle); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-xs) var(--space-sm);">
+                        <span style="font-size: 11px; text-transform: uppercase; color: var(--color-text-muted); font-weight: 600;">Available Stock</span>
+                        <div style="font-weight: 700; color: var(--color-primary-dark); font-size: 13px;">{{ listing.available_qty_qtl }} Qtl</div>
+                    </div>
+                    <div style="background-color: var(--color-surface-subtle); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-xs) var(--space-sm);">
+                        <span style="font-size: 11px; text-transform: uppercase; color: var(--color-text-muted); font-weight: 600;">Harvest Date</span>
+                        <div style="font-weight: 700; color: var(--color-text-main); font-size: 13px;">{{ listing.harvest_date or 'Recent Harvest' }}</div>
+                    </div>
+                    <div style="background-color: var(--color-surface-subtle); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-xs) var(--space-sm);">
+                        <span style="font-size: 11px; text-transform: uppercase; color: var(--color-text-muted); font-weight: 600;">Cultivated Farm</span>
+                        <div style="font-weight: 700; color: var(--color-text-main); font-size: 13px;">{{ listing.farm_name or 'Direct Farmer Lot' }}</div>
+                    </div>
+                </div>
+
+                <!-- Quality Assay Panel with Mandatory Note -->
+                <div style="border: 1px solid var(--color-primary-border); border-radius: var(--radius-md); padding: var(--space-md); background-color: #f7fdf9;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                        <h4 style="font-size: 14px; font-weight: 700; color: var(--color-primary-dark); display: flex; align-items: center; gap: 6px; margin: 0;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                            <span>Quality Assay Report</span>
+                        </h4>
+                        <span class="badge badge-grade">{{ listing.grade or 'Grade A' }}</span>
+                    </div>
+
+                    <!-- Mandatory Disclaimer Note -->
+                    <div style="background-color: #fefce8; border: 1px solid #fef08a; border-radius: var(--radius-xs); padding: 6px 10px; font-size: 11px; color: #854d0e; margin-bottom: var(--space-sm);">
+                        <strong>Assay Notice:</strong> Farmer-declared, not independently verified.
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-sm);">
+                        <div style="text-align: center; background: #ffffff; border: 1px solid var(--color-border-green); border-radius: var(--radius-xs); padding: 8px;">
+                            <div style="font-size: 11px; color: var(--color-text-muted);">Moisture</div>
+                            <div style="font-size: 16px; font-weight: 800; color: var(--color-primary-dark);">{{ listing.moisture_percent or listing.moisture_content_percent or '12.0' }}%</div>
+                            <div style="font-size: 10px; color: var(--color-text-muted);">Standard Safe</div>
+                        </div>
+                        <div style="text-align: center; background: #ffffff; border: 1px solid var(--color-border-green); border-radius: var(--radius-xs); padding: 8px;">
+                            <div style="font-size: 11px; color: var(--color-text-muted);">Grain Grade</div>
+                            <div style="font-size: 16px; font-weight: 800; color: var(--color-primary-dark);">{{ listing.grade or 'Grade A' }}</div>
+                            <div style="font-size: 10px; color: var(--color-text-muted);">Certified Milling</div>
+                        </div>
+                        <div style="text-align: center; background: #ffffff; border: 1px solid var(--color-border-green); border-radius: var(--radius-xs); padding: 8px;">
+                            <div style="font-size: 11px; color: var(--color-text-muted);">Grain Purity</div>
+                            <div style="font-size: 16px; font-weight: 800; color: var(--color-primary-dark);">{{ listing.purity_percent or '99.0' }}%</div>
+                            <div style="font-size: 10px; color: var(--color-text-muted);">&lt;1% Foreign Matter</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Order Placement & Live Estimate Form -->
+    <div>
+        <div class="card" style="box-shadow: var(--shadow-md); position: sticky; top: calc(var(--navbar-height) + var(--space-md));">
+            <div class="card-header" style="background-color: var(--color-surface-subtle);">
+                <div>
+                    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted);">Procurement Order</span>
+                    <h2 class="card-title" style="font-size: 1.15rem;">Reserve Grain Lot</h2>
+                </div>
+                <div class="price-unit" style="align-items: flex-end;">
+                    <span class="price-amount" style="font-size: 1.4rem; color: var(--color-primary-dark);">
+                        ₹{{ "{:,.2f}".format(listing.price_per_qtl) if listing.price_per_qtl else listing.price_per_qtl }}
+                    </span>
+                    <span class="price-subtext">per Quintal</span>
+                </div>
+            </div>
+
+            <div class="card-body">
+                {% if listing.status == 'sold_out' or listing.available_qty_qtl <= 0 %}
+                    <div class="empty-state" style="padding: var(--space-lg) var(--space-md);">
+                        <span class="badge badge-sold_out" style="font-size: 14px; padding: 6px 12px;">Sold Out</span>
+                        <h4 style="margin-top: 8px;">Inventory Exhausted</h4>
+                        <p class="empty-state-text" style="font-size: 12px;">
+                            All available harvested quantity for this lot has been purchased and committed into active delivery contracts.
+                        </p>
+                        {% if 'listings' in endpoints %}
+                            <a href="{{ url_for('listings') }}" class="btn btn-sm btn-outline">Explore Other Lots</a>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <!-- Order Form -->
+                    <form method="POST" action="{{ url_for('order_create', listing_id=listing.listing_id) if 'order_create' in endpoints else url_for('order_place', listing_id=listing.listing_id) if 'order_place' in endpoints else '' }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token or session.get('csrf_token', '') }}">
+                        <input type="hidden" name="listing_id" value="{{ listing.listing_id }}">
+
+                        <div class="form-group">
+                            <label for="quantity_qtl" class="form-label">
+                                Purchase Quantity (Quintals) <span class="form-required">*</span>
+                            </label>
+                            <input type="number" id="quantity_qtl" name="quantity_qtl" class="form-control" style="font-size: 1.1rem; font-weight: 700;" min="0.01" max="{{ listing.available_qty_qtl }}" step="any" value="10" required data-calc-qty autocomplete="off">
+                            <input type="hidden" name="quantity" id="quantity-hidden" value="10">
+                            <span class="form-hint" style="display: flex; justify-content: space-between; margin-top: 4px;">
+                                <span>Min Order: 1 Quintal</span>
+                                <span>Available: <strong>{{ listing.available_qty_qtl }} Qtl</strong></span>
+                            </span>
+                        </div>
+
+                        <!-- Live Total Estimate Component (Vanilla JS - Displays number only) -->
+                        <div style="background-color: var(--color-surface-subtle); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-md); margin: var(--space-md) 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                                <span style="font-size: 12px; font-weight: 600; color: var(--color-text-secondary);">Estimated Order Total:</span>
+                                <span style="display: none;" id="listing-unit-price" data-calc-price="{{ listing.price_per_qtl }}">{{ listing.price_per_qtl }}</span>
+                                <strong id="order-estimate-display" data-calc-total style="font-size: 1.5rem; font-weight: 800; color: var(--color-primary-dark); font-family: var(--font-mono);">
+                                    ₹0.00
+                                </strong>
+                            </div>
+                            <div style="font-size: 11px; color: var(--color-text-muted); margin-top: 4px; line-height: 1.4;">
+                                Calculated client-side for estimation. Exact total and stock reservation are validated by MySQL InnoDB atomic transactions upon submission.
+                            </div>
+                        </div>
+
+                        <!-- Authentication & Submission State -->
+                        {% if user and user.role == 'buyer' %}
+                            <button type="submit" class="btn btn-primary btn-block btn-lg" data-confirm="Confirm grain lot purchase and initiate simulated escrow?">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                </svg>
+                                <span>Commit Order & Lock Stock</span>
+                            </button>
+                        {% elif not user %}
+                            <a href="{{ url_for('login') }}" class="btn btn-primary btn-block btn-lg">
+                                Sign In as Buyer to Place Order
+                            </a>
+                            <div style="text-align: center; margin-top: 6px; font-size: 12px; color: var(--color-text-muted);">
+                                New buyer? <a href="{{ url_for('register') if 'register' in endpoints else '#' }}">Create account</a>
+                            </div>
+                        {% else %}
+                            <div style="background-color: var(--color-warning-bg); border: 1px solid var(--color-warning-border); border-radius: var(--radius-sm); padding: 10px; font-size: 12px; color: var(--color-warning-text); text-align: center;">
+                                You are signed in as <strong>{{ user.role|capitalize }}</strong>. Switch to a Buyer account to place purchase orders on active mandi lots.
+                            </div>
+                        {% endif %}
+                    </form>
+                {% endif %}
+
+                <!-- Transaction Safety Summary -->
+                <div style="margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--color-border); font-size: 11px; color: var(--color-text-muted); display: flex; flex-direction: column; gap: 4px;">
+                    <div style="display: flex; align-items: center; gap: 4px;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <span>Simulated Escrow Protection</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 4px;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <span>Weighbridge Gate Tolerance Verification</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const qtyInput = document.getElementById('quantity_qtl');
+    const hiddenQty = document.getElementById('quantity-hidden');
+    if (qtyInput && hiddenQty) {
+        qtyInput.addEventListener('input', () => {
+            hiddenQty.value = qtyInput.value;
+        });
+    }
+});
+</script>
+{% endblock %}
